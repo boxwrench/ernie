@@ -15,7 +15,7 @@ O=/opt/vllm-htr
 export EXTRA_DOCKER_ARGS="-e ERNIE_DENSE_PREFILL_WMMA_MAX_M=384 -e ERNIE_HCA_P7=1 \
  -v $PWD/overlay/vllm_ernie_htr/attention.py:$O/python/vllm_ernie_htr/attention.py:ro \
  -v $PWD/overlay/vllm_ernie_htr/patches.py:$O/python/vllm_ernie_htr/patches.py:ro \
- -v $PWD/kernels/build/hca_p7.so:$O/native-bin/hca_p7.so:ro"
+ -v $PWD/kernels/build/hca_p7.so:$O/native-bin/hca_p7.so:ro ${EXTRA_DOCKER_ARGS:-}"
 bash bench/serve_ernie55_nimo.sh
 echo "container ernie55_${MODE} starting (takes a few minutes); follow with: docker logs -f ernie55_${MODE}"
 echo "ready when: curl -s localhost:${PORT:-8000}/v1/models"

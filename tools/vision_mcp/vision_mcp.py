@@ -73,5 +73,43 @@ def render_and_look(path: str, question: str = "Describe what this page looks li
     return f"[screenshot saved: {out}]\n" + _describe(out, question)
 
 
+@mcp.tool()
+def screenshot_and_look(question: str = "Describe what is on the screen in detail.", save_to: str = "") -> str:
+    """Take a screenshot of the user's desktop (the whole screen), save it (save_to, or a temp file), and have the vision
+    model describe it or answer the question."""
+    out = os.path.abspath(os.path.expanduser(save_to)) if save_to else tempfile.mktemp(prefix="screen-", suffix=".png")
+    p = subprocess.run(["gnome-screenshot", "-f", out], capture_output=True, text=True, timeout=60)
+    if not os.path.isfile(out):
+        p = subprocess.run(["import", "-window", "root", out], capture_output=True, text=True, timeout=60)
+    if not os.path.isfile(out):
+        return f"error: screenshot failed: {p.stderr[-500:]}"
+    return f"[screenshot saved: {out}]\n" + _describe(out, question)
+
+
+@mcp.tool()
+def look_at_video(path: str, question: str = "Describe what happens in this frame.", frames: int = 6) -> str:
+    """Sample `frames` evenly spaced frames from a local video file (ffmpeg), have the vision model describe each one,
+    and return the descriptions with their timestamps. The saved frames are listed so they can be inspected again."""
+    path = os.path.abspath(os.path.expanduser(path))
+    if not os.path.isfile(path):
+        return f"error: no such file {path}"
+    frames = max(1, min(int(frames), 24))
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                           capture_output=True, text=True, timeout=60)
+    try:
+        duration = float(probe.stdout.strip())
+    except ValueError:
+        return f"error: cannot read video duration: {probe.stderr[-300:]}"
+    outdir = tempfile.mkdtemp(prefix="frames-")
+    lines = [f"[video: {duration:.1f} s, {frames} frames saved in {outdir}]"]
+    for i in range(frames):
+        t = duration * (i + 0.5) / frames
+        f = os.path.join(outdir, f"t{t:07.2f}.png")
+        subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", path, "-frames:v", "1", "-y", f],
+                       capture_output=True, timeout=120)
+        lines.append(f"\n## t = {t:.1f} s\n" + (_describe(f, question) if os.path.isfile(f) else "error: frame not extracted"))
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     mcp.run()

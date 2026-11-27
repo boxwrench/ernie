@@ -1,0 +1,16 @@
+[Unit]
+Description=Small vision model on the NPU for the dsh/ERNIE vision tools (FastFlowLM, qwen3.5:0.8b, OpenAI API on :52625)
+After=default.target
+
+[Service]
+# Model files pinned to revision 306fd015ae (packed for FLM 0.9.38); the current Hub revision needs FLM >= 0.9.45.
+# --pmode performance matches the npu-hold setting (no power-mode change).
+ExecStart=/usr/bin/flm serve qwen3.5:0.8b --pmode performance --ctx-len 8192
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
+# Install (user service, starts at login):
+#   mkdir -p ~/.config/systemd/user && cp ~/ernie/tools/vision_mcp/flm-vision.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now flm-vision

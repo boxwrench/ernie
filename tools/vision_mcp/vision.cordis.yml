@@ -1,0 +1,9 @@
+# dsh overlay: vision tools (small VLM on the NPU via FastFlowLM). Use: dsh <profile> --patch <this file>
+- insert:
+    - id: mcp-vision
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: vision
+        transport: stdio
+        command: /usr/bin/python3
+        args: ['$HOME/ernie/tools/vision_mcp/vision_mcp.py']

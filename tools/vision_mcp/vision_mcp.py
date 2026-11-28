@@ -4,7 +4,7 @@
 Tools:
   look_at_image(path, question)          describe an image file (png/jpg/webp/gif)
   render_and_look(path, question, ...)    serve an .html/.svg file over a local http server, screenshot it in headless
-                                          Chrome (DevTools protocol, real-time wait, software WebGL), save <file>.render.png,
+                                          Chrome (DevTools protocol, real-time wait, GPU WebGL), save <file>.render.png,
                                           and return page errors + pixel statistics + the description
   screenshot_and_look(question)          screenshot the desktop and describe it
   look_at_video(path, question, frames)  describe evenly sampled frames of a video
@@ -103,12 +103,14 @@ def _chrome_render(path: str, width: int, height: int, wait_ms: int, budget_s: f
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/{urllib.parse.quote(name)}"
     prof = tempfile.mkdtemp(prefix="vision-chrome-")
-    # Background networking / component updates stall a fresh profile's first navigation by ~25 s here; this Chrome
-    # also no longer falls back to software WebGL without --enable-unsafe-swiftshader.
+    # Standard automation flags (as Puppeteer's defaults): no background networking, which otherwise stalls a fresh
+    # profile's first navigation. Headless Chrome renders WebGL in software unless told to use the GPU; use it, and
+    # allow SwiftShader only as the fallback when no usable GPU is present.
     proc = subprocess.Popen(["google-chrome", "--headless=new", "--no-first-run", "--no-default-browser-check",
                              "--disable-background-networking", "--disable-component-update", "--disable-sync",
                              "--disable-extensions", "--disable-default-apps", "--password-store=basic",
-                             "--use-mock-keychain", "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+                             "--use-mock-keychain", "--hide-scrollbars", "--enable-gpu", "--ignore-gpu-blocklist",
+                             "--enable-unsafe-swiftshader",
                              "--remote-debugging-port=0", f"--user-data-dir={prof}", f"--window-size={width},{height}",
                              "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     logs: list[str] = []
@@ -161,8 +163,7 @@ def _chrome_render(path: str, width: int, height: int, wait_ms: int, budget_s: f
         shot = pump(send("Page.captureScreenshot", format="png"), deadline)
         ws.close()
         if not shot or "result" not in shot:
-            raise RuntimeError("screenshot timed out: the page is too heavy for software WebGL in the time budget; "
-                               "lower the resolution, pixel ratio or post-processing and try again")
+            raise RuntimeError("screenshot timed out: the page did not finish a frame within the time budget")
         return base64.b64decode(shot["result"]["data"]), list(dict.fromkeys(logs))[:15]
     finally:
         proc.kill()
@@ -176,10 +177,11 @@ def render_and_look(path: str, question: str = "Describe what this page looks li
                     width: int = 1024, height: int = 768, wait_ms: int = 3000) -> str:
     """Render a local .html or .svg file and have the vision model describe it. The file's folder is served over
     http://127.0.0.1 (so ES modules, import maps with relative paths and fetch() of local files work, as on a real
-    site; opened by double-click as file://, Chrome blocks local module imports), opened in headless Chrome with
-    software WebGL, given wait_ms (max 15000) of real time after load, then screenshotted to <file>.render.png.
+    site; opened by double-click as file://, Chrome blocks local module imports), opened in headless Chrome
+    (hardware WebGL when a GPU is available), given wait_ms (max 15000) of real time after load, then screenshotted
+    to <file>.render.png.
     Returns the page's console errors and uncaught exceptions, pixel statistics (flags a blank render), and the
-    description. Keep heavy WebGL scenes modest: software rendering is slow."""
+    description."""
     path = os.path.abspath(os.path.expanduser(path))
     if not os.path.isfile(path):
         return _missing(path)

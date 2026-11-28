@@ -11,7 +11,10 @@ cd "$(dirname "$0")/.."
 docker ps --format '{{.Names}}' | grep -q . && { echo "a container is already running; stop it first"; exit 1; }
 export IMAGE="${IMAGE:-ghcr.io/hawgauto/vllm-htr@sha256:356d896546b905ccf89f5611b3376d8cd0a23d82fd0f5e97ecf9aaa5f44e7fbb}"
 export MODEL="${MODEL:-$HOME/models/ernie55-htr}" WORKSPACE="${WORKSPACE:-$HOME/vllm-htr-ernie55-workspace}"
-export MODE="${MODE:-adaptive}" MAX_MODEL_LEN="${MAX_MODEL_LEN:-131072}" MAX_BATCH="${MAX_BATCH:-2048}" DETACH="${DETACH:-1}"
+# 64K context (owner, 2026-11-27: "serve with 64k, just to breathe a little"): 64K needs 1.07 GiB of nvfp4 KV (most of it is
+# a fixed sliding-window reservation), so 1.10 GiB vs 1.30 returns only ~0.2 GiB. Full 128K: MAX_MODEL_LEN=131072 KV_MEM=1395864371.
+export MODE="${MODE:-adaptive}" MAX_MODEL_LEN="${MAX_MODEL_LEN:-65536}" MAX_BATCH="${MAX_BATCH:-2048}" DETACH="${DETACH:-1}"
+export KV_MEM="${KV_MEM:-1181116006}"
 export EXTRA_ARGS="--kv-cache-dtype nvfp4_ds_mla --enable-prompt-tokens-details --served-model-name ${SERVED_NAME:-ernie-5.5} ${EXTRA_ARGS:-}"
 bash bench/serve_ernie55_v028_nimo.sh
 echo "container ernie55_${MODE} starting (takes a few minutes); follow with: docker logs -f ernie55_${MODE}"

@@ -16,6 +16,10 @@ export MODEL="${MODEL:-$HOME/models/ernie55-htr}" WORKSPACE="${WORKSPACE:-$HOME/
 export MODE="${MODE:-adaptive}" MAX_MODEL_LEN="${MAX_MODEL_LEN:-65536}" MAX_BATCH="${MAX_BATCH:-2048}" DETACH="${DETACH:-1}"
 export KV_MEM="${KV_MEM:-1181116006}"
 export EXTRA_ARGS="--kv-cache-dtype nvfp4_ds_mla --enable-prompt-tokens-details --served-model-name ${SERVED_NAME:-ernie-5.5} ${EXTRA_ARGS:-}"
+# iGPU only (typical Strix Halo; also keeps a flaky eGPU out of ROCm). Render node numbers can swap across boots, so resolve by PCI path.
+IGPU_PCI="${IGPU_PCI:-0000:c5:00.0}"
+export DRI_DEVICES="${DRI_DEVICES:---device=$(readlink -f /dev/dri/by-path/pci-$IGPU_PCI-render) --device=$(readlink -f /dev/dri/by-path/pci-$IGPU_PCI-card)}"
+export EXTRA_DOCKER_ARGS="-e ROCR_VISIBLE_DEVICES=0 -e HIP_VISIBLE_DEVICES=0 ${EXTRA_DOCKER_ARGS:-}"
 bash bench/serve_ernie55_v028_nimo.sh
 echo "container ernie55_${MODE} starting (takes a few minutes); follow with: docker logs -f ernie55_${MODE}"
 echo "ready when: curl -s localhost:${PORT:-8000}/v1/models"

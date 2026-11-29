@@ -87,7 +87,7 @@ DETACH_ARGS=()
 
 exec docker run "${DETACH_ARGS[@]}" --rm --name "ernie55_${MODE}" \
   --memory="${MEM_LIMIT}" --memory-swap="${MEM_LIMIT}" \
-  --device=/dev/kfd --device=/dev/dri \
+  --device=/dev/kfd ${DRI_DEVICES:---device=/dev/dri} \
   --security-opt seccomp=unconfined "${GROUP_ARGS[@]}" --ipc=host \
   -p "${PORT}:8000" \
   -v "${WORKSPACE}:/workspace" \

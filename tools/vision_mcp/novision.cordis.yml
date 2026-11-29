@@ -1,0 +1,5 @@
+# dsh overlay: turn OFF the vision tools that ~/.dsh/cordis.patch.yml inserts (for no-vision A/B runs).
+# Use: dsh <profile> --patch <this file>
+- id: mcp-vision
+  name: '@deepseek-ai/dsh-mcp-client'
+  disabled: true

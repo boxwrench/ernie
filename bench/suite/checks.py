@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Standard output checks for a suite run: python3 bench/suite/checks.py data/run/suite/<label>-<date> [--sheets]
 
-For every arm: an isolation scan (tool calls that touch paths outside the arm's workdir), and for every MP4 it made:
+For every arm: a contamination scan (reads of other bench runs; libraries found elsewhere are fine), and for every MP4 it made:
 size / fps / frame count / duration, audio presence and loudness, the share of frames identical to the previous one
 (static holds), and optionally a 1-frame-per-second contact sheet for the reviewer. Writes <arm>/checks.json.
 These are the failure types seen in the reference runs; they flag things to look at, they don't score the work.
@@ -10,8 +10,11 @@ import json, re, subprocess, sys, pathlib
 
 def sh(*a): return subprocess.run(a, capture_output=True, text=True).stdout
 
+# Paths that hold other bench runs or their outputs. Reading these is contamination; libraries and tools elsewhere are fine.
+CONTAM = [r'/bench-iso/', r'/ernie/data/run/', r'/ERNIE pagoda bench', r'/data/run/suite/']
+
 def isolation(arm):
-    run = json.load(open(arm / 'run.json')); wd = run['workdir']; hits = []
+    run = json.load(open(arm / 'run.json')); wd = run['workdir']; hits = set()
     for f in arm.glob('events*.jsonl'):
         for l in open(f):
             e = json.loads(l)
@@ -19,8 +22,12 @@ def isolation(arm):
             s = json.dumps(e['input']).replace(wd, '<WD>')
             for m in re.finditer(r'(/home/[^"\s\\]+|~/[^"\s\\]+)', s):
                 p = m.group(0)
-                if not re.match(r'/home/[^/]+/(\.cache|\.local/share/node|\.local/bin)', p): hits.append(p[:120])
-    return sorted(set(hits))
+                if re.match(r'/home/[^/]+/(\.cache|\.local/share/node|\.local/bin)', p): continue
+                hits.add(p[:120])
+    # Relative paths are not checked: each arm's parent directory is empty and removed after the run, so '..' reaches nothing.
+    contam = sorted(h for h in hits if any(re.search(c, h) for c in CONTAM))
+    other = sorted(h for h in hits if h not in contam)
+    return contam, other
 
 def video(p, sheet_dir=None):
     probe = json.loads(sh('ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,width,height,avg_frame_rate,nb_frames,sample_rate:format=duration', '-of', 'json', str(p)))
@@ -50,10 +57,11 @@ if __name__ == '__main__':
         sd = arm / 'review_sheets' if sheets else None
         if sd: sd.mkdir(exist_ok=True)
         vids = [p for p in arm.rglob('*.mp4') if not any(x in p.relative_to(arm).parts for x in ('frames', 'tmp', '.chrome-prof', 'review_sheets'))]
-        res = {'isolation_hits': isolation(arm), 'videos': [video(p, sd) for p in sorted(vids)]}
+        contam, other = isolation(arm)
+        res = {'contamination': contam, 'outside_reads': other, 'videos': [video(p, sd) for p in sorted(vids)]}
         json.dump(res, open(arm / 'checks.json', 'w'), indent=1)
-        print(f"== {arm.name}: {len(vids)} videos, isolation hits: {len(res['isolation_hits'])}")
-        for h in res['isolation_hits'][:5]: print('   outside workdir:', h)
+        print(f"== {arm.name}: {len(vids)} videos, contamination: {len(contam)}{'  <- INVALID ARM' if contam else ''}, other outside reads: {len(other)}")
+        for h in contam[:8]: print('   CONTAMINATION:', h)
         for v in res['videos']:
             flag = '  <- mostly static' if v.get('static_frames_pct', 0) > 40 else ''
             print(f"   {v['file'][:44]:44s} {v['w']}x{v['h']} {v['fps']} {v['duration']}s audio={v['audio_hz'] or '-'} "

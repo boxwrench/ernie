@@ -30,8 +30,11 @@ Hold these constant across models or the comparison means little:
   context window and max tokens close to the reference (64K / 24,576).
 - **Isolation:** each arm runs in an empty, randomly named directory with no siblings (`~/bench-iso/<random>/work`). In the
   reference runs one arm listed its parent, found a finished sibling arm and reused its code; that A/B had to be rerun.
-  The dsh sandbox still reads the whole disk (the film arm copied three.js out of an unrelated project's `node_modules`),
-  so `checks.py` reports every path an arm touched outside its workdir. Treat hits as findings, not automatic failures.
+  The rule: **finding and reusing libraries, tools and packages anywhere is fine** (the film arm took three.js from an
+  unrelated project's `node_modules`, which is normal engineering); **reading another bench run's work is contamination**
+  and invalidates the arm. The dsh sandbox reads the whole disk, so `checks.py` sorts every outside path into
+  `contamination` (other bench runs, bench outputs, this repo's run data) and `outside_reads` (everything else, for the
+  record only).
 - **Eyes:** every model gets the same vision tools (`look_at_image`, `look_at_video`, `render_and_look`) backed by a small
   local VLM (qwen3.5 0.8B on the NPU), and is configured as text-input even if it is multimodal. The VLM is unreliable
   (it invented watermarks and denied water that was there); how a model copes with that is part of what is measured.
@@ -53,7 +56,7 @@ Hold these constant across models or the comparison means little:
    written tokens, the largest single reasoning block, vision and generator calls, and a per-step timeline (dsh's event
    log has no timestamps; the timeline comes from the systemd scope each bash call starts).
 3. **Check:** `python3 bench/suite/checks.py <run> --sheets` writes `checks.json` and 1-frame-per-second contact sheets:
-   isolation hits, and per video the size, fps, duration, audio rate and loudness, and the share of static frames.
+   contamination and other outside reads, and per video the size, fps, duration, audio rate and loudness, and the share of static frames.
 4. **Review by eye:** watch every video with sound, open every scene, read every report. Log defects you verify (see the
    checklist below), and check each factual claim in the model's report against the files.
 5. **Review round:** for each arm with verified defects, write notes and run
@@ -76,7 +79,7 @@ Hold these constant across models or the comparison means little:
 | Video-model budget | canvas × length within the TOOLS.md token budget | earlier weights: 66K-token requests smeared and drifted |
 | Prompting the video model | explanations kept out of video prompts | earlier weights: "explain the central pillar" drew stray poles |
 | Claims vs checks | every claim in the report traced to a check that could have failed | "silent audio" (it wasn't); "the voice sits under the music" (2× speed) |
-| Isolation | `isolation_hits` | sibling-arm reuse; library copied from another project |
+| Contamination | `contamination` must be empty; `outside_reads` are fine | a vision arm read and reused the finished no-vision arm |
 
 ## Scoring
 

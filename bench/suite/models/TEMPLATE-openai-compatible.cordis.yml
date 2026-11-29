@@ -1,0 +1,29 @@
+# Copy to models/<label>.cordis.yml for another model. Any OpenAI-compatible endpoint works (vLLM, llama.cpp server,
+# LM Studio, a hosted API). Put the key in the environment variable named by apiKeyEnv, never in this file.
+# Check it composes with:  dsh --profile headless --patch models/<label>.cordis.yml --dump-config
+- id: llm-pi-ai
+  config:
+    providers:
+      model-under-test:
+        displayName: MODEL NAME
+        api: openai-completions
+        baseURL: http://127.0.0.1:8001/v1
+        apiKeyEnv: MODEL_UNDER_TEST_API_KEY
+        reasoning: high            # drop if the model has no reasoning mode
+        timeoutMs: 1800000
+        streamIdleTimeoutMs: 900000
+        compat:
+          supportsDeveloperRole: false
+          maxTokensField: max_tokens
+        models:
+          - id: SERVED-MODEL-ID
+            name: MODEL NAME
+            contextWindow: 65536   # keep context and maxTokens close to the reference run for a fair comparison
+            maxTokens: 24576
+            input: [text]          # keep [text] even for multimodal models: everyone gets the same vision tools
+            reasoningEfforts: {low: low, medium: medium, high: high}
+- id: agent-default-model
+  config:
+    provider: model-under-test
+    model: SERVED-MODEL-ID
+    reasoningEffort: high

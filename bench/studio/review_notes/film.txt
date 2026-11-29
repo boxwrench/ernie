@@ -1,0 +1,5 @@
+Review notes on film.mp4. Please fix these, re-render the film and poster, then add a short "Revision" section to README.md saying what you changed and how you verified it.
+
+1. Roughly between 16 s and 28 s the camera passes through the blossom trees, so large purple blocks fill much of the frame.
+2. In several shots in the middle of the film the pagoda reads as see-through / ghosted, as if another copy is drawn over it.
+3. The dragon is too small to read; it never registers as a creature.

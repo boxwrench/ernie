@@ -1,0 +1,4 @@
+Review notes on your finished films (pagoda_film.mp4 and pagoda_film_2d.mp4). Please fix these and re-export both films, then add a short "Revision" section to REPORT.md saying what you changed and how you verified it.
+
+1. The narration plays at double speed and an octave high. Each piper line lasts about half its slot and is followed by silence.
+2. In the explainer, each card's build animation finishes in the first part of its scene and the card then holds almost completely still for 6-7 seconds. About half of all frames are identical to the previous one. Keep something moving on screen throughout.

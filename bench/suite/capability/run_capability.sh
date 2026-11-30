@@ -63,9 +63,9 @@ for a in $ARMS; do
   rc=$?
   # max-tokens ends a dsh headless session; treat it as a step boundary: resume with "Continue." while time remains
   conts=0
-  while [ $rc = 1 ] && [ $conts -lt "${MAX_CONTINUES:-5}" ] && tail -3 "$d/events.jsonl" "$d"/events_cont_*.jsonl 2>/dev/null | grep -q '"max-tokens"'; do
+  while [ $rc = 1 ] && [ $conts -lt "${MAX_CONTINUES:-5}" ] && tail -n 3 "$d/events.jsonl" "$d"/events_cont_*.jsonl 2>/dev/null | grep -q '"max-tokens"'; do
     last=$(ls -t "$d"/events.jsonl "$d"/events_cont_*.jsonl 2>/dev/null | head -1)
-    grep -q '"max-tokens"' <(tail -3 "$last") || break
+    grep -q '"max-tokens"' <(tail -n 3 "$last") || break
     left=$(( cap - ($(date +%s) - t0) )); [ $left -gt 120 ] || break
     sid0=$(grep -o 'session-[0-9a-f-]*' "$d/events.jsonl" | head -1); conts=$((conts+1))
     log "   $a: max-tokens stop; continuation $conts (${left}s left)"

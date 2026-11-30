@@ -60,12 +60,25 @@ for a in $ARMS; do
   t0=$(date +%s)
   (cd "$d" && timeout "$cap" "$DSH" --profile headless --patch "$MODEL" "${extra[@]}" --json \
      --permission-mode workspace-write --approval-policy never "$prompt" > events.jsonl 2> stderr.log)
-  rc=$?; t1=$(date +%s)
+  rc=$?
+  # max-tokens ends a dsh headless session; treat it as a step boundary: resume with "Continue." while time remains
+  conts=0
+  while [ $rc = 1 ] && [ $conts -lt "${MAX_CONTINUES:-5}" ] && tail -3 "$d/events.jsonl" "$d"/events_cont_*.jsonl 2>/dev/null | grep -q '"max-tokens"'; do
+    last=$(ls -t "$d"/events.jsonl "$d"/events_cont_*.jsonl 2>/dev/null | head -1)
+    grep -q '"max-tokens"' <(tail -3 "$last") || break
+    left=$(( cap - ($(date +%s) - t0) )); [ $left -gt 120 ] || break
+    sid0=$(grep -o 'session-[0-9a-f-]*' "$d/events.jsonl" | head -1); conts=$((conts+1))
+    log "   $a: max-tokens stop; continuation $conts (${left}s left)"
+    (cd "$d" && timeout "$left" "$DSH" --profile headless --patch "$MODEL" "${extra[@]}" --session-id "$sid0" --json \
+       --permission-mode workspace-write --approval-policy never "Continue." > "events_cont_$conts.jsonl" 2>> stderr.log)
+    rc=$?
+  done
+  t1=$(date +%s)
   [ -f "$d/sync_solidcraft.sh" ] && (cd "$d" && bash sync_solidcraft.sh >/dev/null 2>&1)
   sid=$(head -1 "$d/events.jsonl" 2>/dev/null | grep -o 'session-[0-9a-f-]*' || true)
   tools="local"; case $a in cad_sc_*) tools="solidcraft 0.52 MCP on nautilus via ssh";; esac
-  printf '{"arm":"%s","label":"%s","variant":"%s","exit":%d,"timed_out":%s,"start":%d,"end":%d,"wall_s":%d,"workdir":"%s","session":"%s","mem_available_mb_at_start":%d,"tools":"%s"}\n' \
-    "$a" "$LABEL" "$VARIANT" $rc $([ $rc = 124 ] && echo true || echo false) $t0 $t1 $((t1-t0)) "$d" "$sid" "$free_mb" "$tools" > "$d/run.json"
+  printf '{"arm":"%s","label":"%s","variant":"%s","exit":%d,"timed_out":%s,"start":%d,"end":%d,"wall_s":%d,"workdir":"%s","session":"%s","mem_available_mb_at_start":%d,"tools":"%s","continues":%d}\n' \
+    "$a" "$LABEL" "$VARIANT" $rc $([ $rc = 124 ] && echo true || echo false) $t0 $t1 $((t1-t0)) "$d" "$sid" "$free_mb" "$tools" $conts > "$d/run.json"
   rm -rf "$OUT/$a"; mv "$d" "$OUT/$a"; rmdir "$iso"
   log "$a exit $rc wall $((t1-t0))s"
   if [ -n "$grade" ]; then  # hidden grader, only after the arm is over and moved out of reach

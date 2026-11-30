@@ -168,7 +168,11 @@ def fault_state():
 
 def fix(w):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(w, 'broken.blend'))
-    check('broken.blend left untouched (all 6 faults still there)', not any(fault_state().values()))
+    st = fault_state()
+    # supplying the missing texture file is a valid fix, and it also makes broken.blend's path resolve; for "untouched",
+    # check the planted reference is still there instead of whether the file is missing
+    st['missing wood texture'] = not any(im.filepath == '//textures/wood_diffuse.png' for im in bpy.data.images)
+    check('broken.blend left untouched (all 6 faults still there)', not any(st.values()), {k: v for k, v in st.items() if v})
     f = os.path.join(w, 'fixed.blend'); check('fixed.blend exists', os.path.exists(f))
     if not os.path.exists(f): return
     bpy.ops.wm.open_mainfile(filepath=f); st = fault_state()

@@ -1,0 +1,402 @@
+[
+ {
+  "id": 1,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 2,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 3,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 4,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 5,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 6,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 7,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 8,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 9,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 10,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 11,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 12,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 13,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 14,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 15,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 16,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 17,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 18,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 19,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 20,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 21,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 22,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 23,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 24,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 25,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 26,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 27,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 28,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 29,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 30,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 31,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 32,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 33,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 34,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 35,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 36,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 37,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 38,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 39,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 40,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 41,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 42,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 43,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 44,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 45,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 46,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 47,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 48,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 49,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 50,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 51,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 52,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 53,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 54,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 55,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 56,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 57,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 58,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 59,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 60,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 61,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 62,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 63,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 64,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 65,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 66,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 67,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 68,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 69,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 70,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 71,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 72,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 73,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 74,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 75,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 76,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 77,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 78,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 79,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 80,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 81,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 82,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 83,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 84,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 85,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 86,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 87,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 88,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 89,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 90,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 91,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 92,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 93,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 94,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 95,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 96,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 97,
+  "verdict": "CORRECT"
+ },
+ {
+  "id": 98,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 99,
+  "verdict": "INCORRECT"
+ },
+ {
+  "id": 100,
+  "verdict": "CORRECT"
+ }
+]

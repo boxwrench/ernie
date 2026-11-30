@@ -44,7 +44,7 @@ medium adds or loses for the same model.
 
 | Section | Tool (where) | Tasks | Grader status |
 |---|---|---|---|
-| `cad/` | OpenSCAD 2021.01 AppImage (Nimo); SolidCraft (on Nautilus) to be added; CadQuery optional | T1 bracket, T2 enclosure, T3 pagoda | **self-tested**: reference bracket 7/7 (a no-fillet, no-hole version fails both probes); reference enclosure 19/19 (a hard-coded, non-parametric version fails all 4 resize checks). Pagoda checks reuse the same functions |
+| `cad/` | OpenSCAD 2021.01 AppImage (Nimo); SolidCraft 0.52 on Nautilus via MCP over SSH (`tools/solidcraft_mcp/`) | T1 bracket, T2 enclosure, T3 pagoda | **self-tested**: reference bracket 7/7 (a no-fillet, no-hole version fails both probes); reference enclosure 19/19 (a hard-coded, non-parametric version fails all 4 resize checks). Pagoda checks reuse the same functions. SolidCraft path checked: export → grader, and `--param` re-export (width 60 → 80 mm) |
 | `blender/` | Blender 5.2 LTS (Nimo) | T1 spec, T2 generator + textured final stage, Fix, T3 shot | **self-tested**: T1 24/24, Fix 10/10 (the unfixed scene fails), T2 generator and `--textured` checks all pass on the reference |
 | `godot/` | Godot 4.7.2 stable, portable (Nimo, `~/.local/opt/godot`) | T1 controller, T2 Lantern Keeper, T3 pagoda | controller test **self-tested**: reference 17/17, and a broken controller fails 5. Game and pagoda tests parse and run; their logic gets confirmed on the first real submission |
 | `unity/` | Unity 6 LTS (Nautilus) | T1 inventory, T2 puzzle, T3 cinematic | 18 hidden EditMode tests + PlayMode probe written, **not yet compiled** (needs the Unity setup) |

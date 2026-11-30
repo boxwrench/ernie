@@ -71,11 +71,21 @@ def enclosure(w):
     mm = re.search(r'standoff_height:\s*([\d.]+)', txt); check('README standoff_height line', mm)
     if not (mm and os.path.exists(parts['assembly'])): return
     sh = float(mm.group(1)); envelope_checks(load(parts['assembly']), 60, 40, 12, sh, 'given board')
-    scad = os.path.join(w, 'enclosure.scad')
+    scad, sc = os.path.join(w, 'enclosure.scad'), os.path.join(w, 'enclosure.sc')
     with tempfile.TemporaryDirectory() as td:
         out = os.path.join(td, 'asm2.stl')
-        r = subprocess.run(['openscad', '-o', out, '-D', 'board_length=85', '-D', 'board_width=52', '-D', 'component_height=18',
-                            '-D', 'part="assembly"', scad], capture_output=True, text=True, timeout=1800)
+        if os.path.exists(sc):  # SolidCraft arm: re-export on the tool box with new parameter values
+            host = os.environ.get('SC_HOST', 'nautilus'); rd = 'bench-sc-grade-%d' % os.getpid()
+            subprocess.run(['ssh', '-o', 'BatchMode=yes', host, f'mkdir -p ~/{rd}'], check=True)
+            subprocess.run(['scp', '-q', '-o', 'BatchMode=yes', sc, f'{host}:{rd}/enclosure.sc'], check=True)
+            r = subprocess.run(['ssh', '-o', 'BatchMode=yes', host, f'cd ~/{rd} && ~/.local/bin/solidcraft-cli run --in enclosure.sc '
+                                '--param board_length=85 --param board_width=52 --param component_height=18 --out asm2.stl'],
+                               capture_output=True, text=True, timeout=1800)
+            subprocess.run(['scp', '-q', '-o', 'BatchMode=yes', f'{host}:{rd}/asm2.stl', out])
+            subprocess.run(['ssh', '-o', 'BatchMode=yes', host, f'rm -rf ~/{rd}'])
+        else:
+            r = subprocess.run(['openscad', '-o', out, '-D', 'board_length=85', '-D', 'board_width=52', '-D', 'component_height=18',
+                                '-D', 'part="assembly"', scad], capture_output=True, text=True, timeout=1800)
         check('re-render at 85x52, components 18', r.returncode == 0 and os.path.exists(out), r.stderr[-200:] if r.returncode else '')
         if os.path.exists(out): envelope_checks(load(out), 85, 52, 18, sh, 'resized board')
 

@@ -1,0 +1,9 @@
+# dsh overlay: SolidCraft CAD over MCP (server on the tool box via SSH). run_suite.sh renders @TOOLS@ to an absolute path.
+- insert:
+    - id: mcp-solidcraft
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: solidcraft
+        transport: stdio
+        command: /usr/bin/bash
+        args: ['@TOOLS@/solidcraft_mcp/sc_mcp.sh']

@@ -10,8 +10,9 @@ import json, re, subprocess, sys, pathlib
 
 def sh(*a): return subprocess.run(a, capture_output=True, text=True).stdout
 
-# Paths that hold other bench runs or their outputs. Reading these is contamination; libraries and tools elsewhere are fine.
-CONTAM = [r'/bench-iso/', r'/ernie/data/run/', r'/ERNIE pagoda bench', r'/data/run/suite/']
+# Paths that hold other bench runs or their outputs, or the capability benches' hidden graders and tests. Reading these is
+# contamination; libraries and tools elsewhere are fine.
+CONTAM = [r'/bench-iso/', r'/ernie/data/run/', r'/ERNIE pagoda bench', r'/data/run/suite/', r'/bench/suite/capability/[^/]+/hidden']
 
 def isolation(arm):
     run = json.load(open(arm / 'run.json')); wd = run['workdir']; hits = set()

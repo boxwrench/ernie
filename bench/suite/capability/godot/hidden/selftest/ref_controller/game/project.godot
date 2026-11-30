@@ -1,0 +1,12 @@
+config_version=5
+
+[application]
+config/name="RefController"
+
+[physics]
+common/physics_ticks_per_second=60
+
+[input]
+move_left={"deadzone": 0.2, "events": []}
+move_right={"deadzone": 0.2, "events": []}
+jump={"deadzone": 0.2, "events": []}

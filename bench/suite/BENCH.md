@@ -21,6 +21,11 @@ Reference results: ERNIE 5.5 Flash (HTR build, v2 weights) on a 128 GB Strix Hal
 The three video arms share one `TOOLS.md` (endpoints, the video model's quality budget, the reference-aspect rule) and one
 launch line, so only the brief differs between them.
 
+## Capability benches
+
+Tool-driving benches (CAD, Blender, Godot, Unity) with spec tiers and hidden graders live in `capability/`; see
+`capability/CAPABILITY.md`.
+
 ## Fixed conditions
 
 Hold these constant across models or the comparison means little:

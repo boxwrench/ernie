@@ -31,6 +31,21 @@ medium adds or loses for the same model.
 - **REAP and other variants:** the point of a fixed suite is before/after. Run the full set on the base model and on any
   pruned or requantised version, with the same tool versions and the same caps.
 
+## Vision A/B
+
+`VARIANT=` on `run_capability.sh` sets what the model can see:
+
+| Variant | While building | At the end |
+|---|---|---|
+| `blind` | no vision tools | stops when it thinks it's done |
+| `vision` (default) | vision tools available | stops when it thinks it's done |
+| `look` | no vision tools | `look/look_round.sh` renders standard views (`look/render_views.py`: CAD parts from three angles; `.blend` files through their own camera), resumes the session with vision on and `look/look_prompt.md`, and re-grades |
+
+The look round asks the model to look, compare with the brief, and decide whether to iterate. The hidden grader's
+before/after shows whether looking helped. Its decision and the README "Look round" section show whether it iterated
+when it should have, and whether it fixed real faults or ones the small VLM made up. Grader byproducts are removed
+before the resume so the model can't read them. Godot arms run as `blind` under `look` (no standard views yet).
+
 ## Scoring a capability arm
 
 - T1: `passed / total` checks, plus whether the model's own report says the same thing (claim accuracy).

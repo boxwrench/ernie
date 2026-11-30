@@ -62,7 +62,10 @@ func run(G) -> void:
 	var has := FileAccess.file_exists("user://save.json"); check("user://save.json written", has)
 	if has:
 		var j = JSON.parse_string(FileAccess.get_file_as_string("user://save.json")); check("save.json parses", j != null)
-	G.start_new_game(); await frames(30); G.load_game(); await frames(60)
+	# back to the menu (as a player quitting to menu would), then Continue; New Game may legitimately reset the save
+	if main != "":
+		get_tree().change_scene_to_file(main); await frames(30)
+	G.load_game(); await frames(60)
 	check("load_game restores level 2", G.current_level() == 2, G.current_level())
 	var acts := ["ui_left", "ui_right", "ui_up", "ui_down"] + Array(InputMap.get_actions()).filter(func(a): return not str(a).begins_with("ui_"))
 	var rng := RandomNumberGenerator.new(); rng.seed = 7

@@ -1,0 +1,25 @@
+# Lessons for skills and prompting
+
+The capability benches also show *how* a model uses tools, so we can write better skills, briefs and harness defaults.
+Each entry has the evidence (arm, what happened) and a candidate fix, marked by where it lives: **skill** (a reusable
+how-to the model loads), **brief** (task prompt wording), **harness** (environment or defaults). Fixes are hypotheses
+until an A/B shows they help.
+
+## ERNIE 5.5 HTR v2, first capability run (2026-11-30)
+
+| # | Evidence | Pattern | Candidate fix |
+|---|---|---|---|
+| 1 | `cad_t2`: one reasoning block worked through boss/cavity clearances in its head until it hit the 24,576-token output cap; dsh ended the session with nothing exported (0/4) | Long mental arithmetic in a single block instead of computing it | **skill**: "do geometry and tolerance arithmetic in a script, print the numbers, then decide"; **harness**: treat max-tokens as a step boundary (continue automatically) rather than the end of the session |
+| 2 | `gd_t1`: controller perfect (17/17) by minute ~20, then built a full test runner, a smoke-test scene and a shell wrapper, and looked for a virtual display; hit the 45-min cap before writing README | Verification grows past what the task needs; deliverables last | **brief/skill**: "deliver first (README stub with the required sections), then verify and update"; give a verification budget |
+| 3 | `cad_t1`: wrote its own z-buffer renderer and measured silhouettes and the fillet radius numerically; never called the vision tools | Prefers numeric checks it can trust over a small VLM | keep; a **skill** could offer a ready-made "measure STL" helper (bbox, volume, watertight, probe rays) so it doesn't rebuild one each run |
+| 4 | `cad_sc_t1`: modelled the part in SolidCraft and again in OpenSCAD, cross-checked both | Independent re-implementation as verification | good habit, costs ~time; a skill can suggest `measure` / `body_topology` as the cheaper SolidCraft-native check |
+| 5 | `cad_sc_t1`: read SolidCraft's bundled `skill_reference` twice before modelling | Vendor-provided agent skills get used | prefer tools that ship agent docs; for tools without them (OpenSCAD, Godot, Blender 5.x API changes) write our own short skill |
+| 6 | `bl_fix`: test-rendered candidate fixes (emission 2.5 vs 4.0, three fix variants) before committing; fixed all 6 faults; recorded the original's sha256 to prove it was untouched | Empirical fix-and-render loop; good provenance habit | keep; brief could ask for the before/after evidence table it produced anyway |
+| 7 | `cad_t2`: "/tmp isn't persistent between calls" | Harness surprise the model had to discover | **harness/brief**: state sandbox facts up front (persistent dirs, no /tmp carry-over, no display) |
+| 8 | `cad_t1`: noted the OpenSCAD AppImage needs FUSE and documented an extract fallback | Environment friction | **harness**: install tools as plain binaries where possible |
+
+## Next
+
+- Turn 1, 2, 7 into a short "ERNIE tool-work" skill plus an environment note, and rerun the arms that showed them
+  (`cad_t2`, `gd_t1`) to see if time-to-deliverable and completion improve.
+- Per-tool skills where the API drifted from training data (Blender 5.x, Godot 4.x, Unity 6): a one-page "what changed" list.

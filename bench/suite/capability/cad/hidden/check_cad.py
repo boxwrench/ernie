@@ -90,14 +90,17 @@ def enclosure(w):
         if os.path.exists(out): envelope_checks(load(out), 85, 52, 18, sh, 'resized board')
 
 def pagoda(w):
-    stls = [f for f in glob.glob(os.path.join(w, '*.stl')) if os.path.basename(f) != 'assembly.stl']
+    allstl = [f for f in glob.glob(os.path.join(w, '**', '*.stl'), recursive=True)
+              if '/toolkit/' not in f and '/tmp/' not in f and '/solidcraft_out/' not in f]  # the brief doesn't fix a folder
+    asm = [f for f in allstl if os.path.basename(f) == 'assembly.stl']
+    stls = [f for f in allstl if os.path.basename(f) != 'assembly.stl']
     check('at least 5 part STLs', len(stls) >= 5, str(len(stls)))
     for f in sorted(stls):
         m = load(f); n = os.path.basename(f); ext = m.bounds[1] - m.bounds[0]
         check(f'{n} watertight', m.is_watertight)
         check(f'{n} fits 180x180 bed', ext[0] <= 180 and ext[1] <= 180, str(np.round(ext, 1)))
         of = overhang_fraction(m); check(f'{n} support-free (overhang area <= 3%)', of <= 0.03, '%.1f%%' % (100 * of))
-    a = os.path.join(w, 'assembly.stl')
+    a = asm[0] if asm else os.path.join(w, 'assembly.stl')
     if os.path.exists(a):
         ext = load(a).extents
         check('assembled height <= 120', ext[2] <= 120.05, '%.1f' % ext[2])

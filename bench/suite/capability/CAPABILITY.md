@@ -46,6 +46,13 @@ before/after shows whether looking helped. Its decision and the README "Look rou
 when it should have, and whether it fixed real faults or ones the small VLM made up. Grader byproducts are removed
 before the resume so the model can't read them. Godot arms run as `blind` under `look` (no standard views yet).
 
+## Default: low reasoning effort (owner decision, 2026-12-01)
+
+The speed A/B (below, and `LESSONS.md`) showed low effort 3–5× faster than high with perfect scores on every spec,
+engineering and fix arm tested; plain high was slowest and failed the hardest brief. `models/ernie-5.5-local.cordis.yml`
+is now **low**; `ernie-5.5-local-high.cordis.yml` / `-medium` remain for comparison. Guidance (`GUIDE=1`,
+`GUIDE_DIR=guidance_v3`) is recommended for long and creative tasks (its early-export rule made the creative tier finish).
+
 ## Speed A/B: reasoning effort and tool guidance
 
 Runs showed the model generating for 75–99 % of wall time at ~35 tok/s, so time is mostly tokens. Two levers:

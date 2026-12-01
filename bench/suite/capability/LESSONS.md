@@ -21,6 +21,16 @@ until an A/B shows they help.
 | 7 | `cad_t2`: "/tmp isn't persistent between calls" | Harness surprise the model had to discover | **harness/brief**: state sandbox facts up front (persistent dirs, no /tmp carry-over, no display) |
 | 8 | `cad_t1`: noted the OpenSCAD AppImage needs FUSE and documented an extract fallback | Environment friction | **harness**: install tools as plain binaries where possible |
 
+## Speed and creative findings (2026-11-30 / 12-01, v0.2.13)
+
+| # | Evidence | Pattern | Fix |
+|---|---|---|---|
+| 9 | Low effort: bracket 6 min, Blender scene 4, Godot controller 11, fix task 13, all perfect (3–5× faster than high) | Mechanical/spec work needs little thinking | **default to low** |
+| 10 | Low+guide enclosure 15/19: USB opening sized for the receptacle not the overmould; parts intrude into the board envelope. Medium got 19/19 | Low skims explicit requirements on constraint-heavy briefs | **medium for constraint-heavy engineering**; **guidance v4**: re-read the numbered requirements and tick each against the output before finishing; **harness**: escalate low → medium when a check fails |
+| 11 | Creative tier at low + guide v3 delivered all four arms (before: died, aborted, skipped); Blender dawn shot genuinely good; CAD pagodas blocky or not support-free | Early-export rule makes creative work practical; low effort limits design depth | try **medium + guide v3** for creative |
+| 12 | Godot 3D pagoda used the full 3 h and wrote no README despite v3 | Iteration on open-ended work never "finishes" | **guidance v4**: hard deliverable checklist with a time budget per stage |
+| 13 | Dawn shot: sun disc drawn in front of the pagoda with a hard ring; birds read as dashes | Composition faults numeric checks can't see | look round / visual close-up check |
+
 ## Next
 
 - Turn 1, 2, 7 into a short "ERNIE tool-work" skill plus an environment note, and rerun the arms that showed them

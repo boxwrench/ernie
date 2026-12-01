@@ -53,7 +53,13 @@ Runs showed the model generating for 75–99 % of wall time at ~35 tok/s, so tim
 - **Tool guidance:** `GUIDE=1` copies `guidance/AGENTS.md` (loaded by dsh as workspace instructions: short steps, arithmetic
   in code, deliver first, sized verification, environment facts) and `guidance/toolkit/` (an STL measurer with ray probes,
   standard-view renderer, Blender 5 and Godot 4 notes) into each work dir. Built from `LESSONS.md`.
-Compare wall time, output tokens, continuations and grader score per arm across high / medium / guide / medium+guide.
+Compare wall time, output tokens, continuations and grader score per arm across high / medium / guide / medium+guide,
+plus **low** effort (alone and with guidance) on the spec tier, where the work is mechanical.
+
+Guidance v2 (after a literature pass, 2026-11-30) follows what the sources agree on: keep `AGENTS.md` short and specific
+(generic context files cost tokens and can lower success); CAD spec first (`spec.json` of parts, dimensions, interfaces,
+clearances, with open values decided and recorded, not deliberated); worked examples over prose (`toolkit/examples/`);
+measured, closed-loop checks (`measure_stl.py`); effort matched to the step.
 
 ## Scoring a capability arm
 

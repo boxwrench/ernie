@@ -1,0 +1,7 @@
+# Model under test: local ERNIE 5.5 Flash (HTR) served by bench/serve_best.sh on :8000. The provider is already defined in
+# ~/.dsh/cordis.patch.yml; this patch only pins the agent's default model and effort so every run states it explicitly.
+- id: agent-default-model
+  config:
+    provider: ernie-local
+    model: ernie-5.5
+    reasoningEffort: low

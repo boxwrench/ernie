@@ -57,7 +57,7 @@ log "=== capability $LABEL  variant: $VARIANT  arms: $ARMS"
 for a in $ARMS; do
   iso="$HOME/bench-iso/$(head -c 6 /dev/urandom | od -An -tx1 | tr -d ' \n')"; d="$iso/work"; mkdir -p "$d"
   arm_setup "$d" "$a" || { rm -rf "$iso"; continue; }
-  [ "${GUIDE:-0}" = 1 ] && { cp "$CAP_DIR/guidance/AGENTS.md" "$d/"; cp -r "$CAP_DIR/guidance/toolkit" "$d/"; }
+  [ "${GUIDE:-0}" = 1 ] && { GD="$CAP_DIR/${GUIDE_DIR:-guidance}"; cp "$GD/AGENTS.md" "$d/"; cp -r "$GD/toolkit" "$d/"; }
   free_mb=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
   log "=== $a $(date +%T) in $d (cap ${cap}s, MemAvailable ${free_mb} MB)"
   t0=$(date +%s)

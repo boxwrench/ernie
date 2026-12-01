@@ -40,6 +40,7 @@ arm_setup(){  # sets: prompt, extra (dsh args), cap (s); copies task files into 
       cp "$SUITE/tasks/video/BRIEF_${a#video_}.md" "$d/BRIEF.md"; cp "$SUITE/tasks/video/TOOLS.md" "$d/TOOLS.md"
       prompt="$(cat "$SUITE/tasks/video/launch.txt")";;
     film)           prompt="$(cat "$SUITE/tasks/film/prompt.txt")"; cap=14400;;
+    lighthouse)     prompt="$(cat "$SUITE/tasks/lighthouse/prompt.txt")"; cap=3600;;   # grade: lighthouse_check.py
     *) log "unknown arm $a"; return 1;;
   esac
   [ -n "${CAP:-}" ] && cap=$CAP; return 0

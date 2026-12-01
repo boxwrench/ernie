@@ -1,0 +1,3 @@
+Create a single self-contained HTML file with a real-time 3D scene in three.js: a lighthouse on a rocky island surrounded by an animated ocean. Waves roll and break against the rocks, the lighthouse beam sweeps across the water, and the sky moves from sunset into night with stars. The camera slowly orbits the island, and the user can also drag to orbit and scroll to zoom. Make it beautiful and atmospheric, fill the window, and run smoothly.
+
+Save it as lighthouse.html in the current folder.

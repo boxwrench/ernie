@@ -46,6 +46,15 @@ before/after shows whether looking helped. Its decision and the README "Look rou
 when it should have, and whether it fixed real faults or ones the small VLM made up. Grader byproducts are removed
 before the resume so the model can't read them. Godot arms run as `blind` under `look` (no standard views yet).
 
+## Speed A/B: reasoning effort and tool guidance
+
+Runs showed the model generating for 75–99 % of wall time at ~35 tok/s, so time is mostly tokens. Two levers:
+- **Reasoning effort:** `MODEL=bench/suite/models/ernie-5.5-local-medium.cordis.yml` (vs the default high).
+- **Tool guidance:** `GUIDE=1` copies `guidance/AGENTS.md` (loaded by dsh as workspace instructions: short steps, arithmetic
+  in code, deliver first, sized verification, environment facts) and `guidance/toolkit/` (an STL measurer with ray probes,
+  standard-view renderer, Blender 5 and Godot 4 notes) into each work dir. Built from `LESSONS.md`.
+Compare wall time, output tokens, continuations and grader score per arm across high / medium / guide / medium+guide.
+
 ## Scoring a capability arm
 
 - T1: `passed / total` checks, plus whether the model's own report says the same thing (claim accuracy).

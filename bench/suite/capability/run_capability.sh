@@ -5,6 +5,8 @@
 # VARIANT (the vision A/B): vision = vision tools available throughout (default); blind = no vision tools;
 # look = no vision tools while building, then look/look_round.sh renders standard views, resumes the session with vision
 # on, and re-grades (CAD and Blender arms; Godot arms run as blind).
+# GUIDE=1 copies guidance/AGENTS.md (dsh loads it as workspace instructions) and guidance/toolkit/ into each work dir.
+# Reasoning effort comes from the MODEL patch (models/ernie-5.5-local-medium.cordis.yml for medium).
 set -u
 CAP_DIR="$(cd "$(dirname "$0")" && pwd)"; SUITE="$CAP_DIR/.."; ROOT="$(cd "$SUITE/../.." && pwd)"
 MODEL="$(realpath "${MODEL:?set MODEL}")"; LABEL="${LABEL:?set LABEL}"
@@ -55,6 +57,7 @@ log "=== capability $LABEL  variant: $VARIANT  arms: $ARMS"
 for a in $ARMS; do
   iso="$HOME/bench-iso/$(head -c 6 /dev/urandom | od -An -tx1 | tr -d ' \n')"; d="$iso/work"; mkdir -p "$d"
   arm_setup "$d" "$a" || { rm -rf "$iso"; continue; }
+  [ "${GUIDE:-0}" = 1 ] && { cp "$CAP_DIR/guidance/AGENTS.md" "$d/"; cp -r "$CAP_DIR/guidance/toolkit" "$d/"; }
   free_mb=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
   log "=== $a $(date +%T) in $d (cap ${cap}s, MemAvailable ${free_mb} MB)"
   t0=$(date +%s)
@@ -77,8 +80,8 @@ for a in $ARMS; do
   [ -f "$d/sync_solidcraft.sh" ] && (cd "$d" && bash sync_solidcraft.sh >/dev/null 2>&1)
   sid=$(head -1 "$d/events.jsonl" 2>/dev/null | grep -o 'session-[0-9a-f-]*' || true)
   tools="local"; case $a in cad_sc_*) tools="solidcraft 0.52 MCP on nautilus via ssh";; esac
-  printf '{"arm":"%s","label":"%s","variant":"%s","exit":%d,"timed_out":%s,"start":%d,"end":%d,"wall_s":%d,"workdir":"%s","session":"%s","mem_available_mb_at_start":%d,"tools":"%s","continues":%d}\n' \
-    "$a" "$LABEL" "$VARIANT" $rc $([ $rc = 124 ] && echo true || echo false) $t0 $t1 $((t1-t0)) "$d" "$sid" "$free_mb" "$tools" $conts > "$d/run.json"
+  printf '{"arm":"%s","label":"%s","variant":"%s","exit":%d,"timed_out":%s,"start":%d,"end":%d,"wall_s":%d,"workdir":"%s","session":"%s","mem_available_mb_at_start":%d,"tools":"%s","continues":%d,"guide":%s,"effort":"%s"}\n' \
+    "$a" "$LABEL" "$VARIANT" $rc $([ $rc = 124 ] && echo true || echo false) $t0 $t1 $((t1-t0)) "$d" "$sid" "$free_mb" "$tools" $conts $([ "${GUIDE:-0}" = 1 ] && echo true || echo false) "$(grep -o 'reasoningEffort: [a-z]*' "$MODEL" | cut -d' ' -f2)" > "$d/run.json"
   rm -rf "$OUT/$a"; mv "$d" "$OUT/$a"; rmdir "$iso"
   log "$a exit $rc wall $((t1-t0))s"
   if [ -n "$grade" ]; then  # hidden grader, only after the arm is over and moved out of reach

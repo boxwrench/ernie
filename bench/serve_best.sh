@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Serve ERNIE-5.5-HTR on vllm-htr htr-v0.2.10 (single-process engine, ~2.3 GiB more free RAM than v0.2.8) with the best measured config (P14, E039): adaptive DSpark, nvfp4_ds_mla KV
+# Serve ERNIE-5.5-HTR on vllm-htr htr-v0.2.13 (~4.8 GiB leaner than v0.2.8) with the best measured config (P14, E039): adaptive DSpark, nvfp4_ds_mla KV
 # (136,829 tokens in the launcher's 1.30 GiB, the only KV dtype that fits 128K there), 128K context, mbt 2048 (4096 does
 # not fit 128K in 1.30 GiB), FlashIndexer and DSpark draft filtering on (launcher defaults), ernie55 reasoning + tool
 # parsers (launcher defaults), no overlays (our P2/P3/P7 work is superseded; the P11 indexer kernel is upstream).
 # Prefix caching stays on (vLLM default) for multi-turn chat. OpenAI API on http://localhost:${PORT:-8000}/v1
 # Stop: docker stop ernie55_<mode>. MODE=dspark5 for the author's default (faster prose, ~0.7 GiB more free RAM).
-# Roll back to v0.2.8: IMAGE=ghcr.io/hawgauto/vllm-htr@sha256:356d896546b905ccf89f5611b3376d8cd0a23d82fd0f5e97ecf9aaa5f44e7fbb (kept locally).
+# Roll back: IMAGE=ghcr.io/hawgauto/vllm-htr@sha256:de9dffb6b3640c7b15a8dde6203006525fe71b0f456668e13de3857706503363 (v0.2.10, kept locally).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 docker ps --format '{{.Names}}' | grep -q . && { echo "a container is already running; stop it first"; exit 1; }
-export IMAGE="${IMAGE:-ghcr.io/hawgauto/vllm-htr@sha256:de9dffb6b3640c7b15a8dde6203006525fe71b0f456668e13de3857706503363}"
+export IMAGE="${IMAGE:-ghcr.io/hawgauto/vllm-htr@sha256:88e8b8aa4f61e2c3e9ea317fbb5bbc0b076f5744002817cb645c4bc2aeca984a}"
 export MODEL="${MODEL:-$HOME/models/ernie55-htr}" WORKSPACE="${WORKSPACE:-$HOME/vllm-htr-ernie55-workspace}"
 # 64K context (owner, 2026-11-27: "serve with 64k, just to breathe a little"): 64K needs 1.07 GiB of nvfp4 KV (most of it is
 # a fixed sliding-window reservation), so 1.10 GiB vs 1.30 returns only ~0.2 GiB. Full 128K: MAX_MODEL_LEN=131072 KV_MEM=1395864371.

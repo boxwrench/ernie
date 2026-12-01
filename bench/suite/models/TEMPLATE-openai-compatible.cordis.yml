@@ -9,7 +9,7 @@
         api: openai-completions
         baseURL: http://127.0.0.1:8001/v1
         apiKeyEnv: MODEL_UNDER_TEST_API_KEY
-        reasoning: high            # drop if the model has no reasoning mode
+        reasoning: low             # low is the measured default (see RUNNING.md); drop if the model has no reasoning mode
         timeoutMs: 1800000
         streamIdleTimeoutMs: 900000
         compat:
@@ -26,4 +26,4 @@
   config:
     provider: model-under-test
     model: SERVED-MODEL-ID
-    reasoningEffort: high
+    reasoningEffort: low

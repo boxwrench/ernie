@@ -31,6 +31,14 @@ until an A/B shows they help.
 | 12 | Godot 3D pagoda used the full 3 h and wrote no README despite v3 | Iteration on open-ended work never "finishes" | **guidance v4**: hard deliverable checklist with a time budget per stage |
 | 13 | Dawn shot: sun disc drawn in front of the pagoda with a hard ring; birds read as dashes | Composition faults numeric checks can't see | look round / visual close-up check |
 
+## v3 weights (2026-12-01)
+
+| # | Evidence | Pattern | Fix |
+|---|---|---|---|
+| 14 | v3 lighthouse at low: 18 min, 70 steps (v2 low: 6.5 min, 14 steps), richer result | v3 may hold a higher bar at the same effort (one run) | expect longer v3 runs; top_k 40 sampling may claw back time |
+| 15 | v3 Blender dawn shot (low + guide v3): reached a first render twice as fast as v2, re-took with a wider lens, profiled and cut render cost to fit the budget; result plainer than v2 (flat roof slabs, even daylight); owner preferred v2 | Process discipline up, taste not; creative quality varies more between runs than between v2 and v3 | judge creative work over several runs |
+| 16 | v3's own 20 s highlight film: five planned cameras on markers, sun timed across the film, inside the render budget, but close-ups so tight they read as abstract planes (owner: "too close") | Camera framing too tight on details | **guidance**: keep the subject recognisable in every shot; frame a detail with its surrounding tier in view |
+
 ## Next
 
 - Turn 1, 2, 7 into a short "ERNIE tool-work" skill plus an environment note, and rerun the arms that showed them

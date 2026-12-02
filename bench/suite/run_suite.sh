@@ -52,6 +52,7 @@ log "=== suite $LABEL  model patch $(sha256sum "$MODEL" | cut -c1-12)  dsh $("$D
 for a in $ARMS; do
   iso="$HOME/bench-iso/$(head -c 6 /dev/urandom | od -An -tx1 | tr -d ' \n')"; d="$iso/work"; mkdir -p "$d"
   arm_setup "$d" "$a" || { rm -rf "$iso"; continue; }
+  if [ "${GUIDE:-0}" = 1 ]; then GD="$SUITE/capability/${GUIDE_DIR:-guidance_v3}"; cp "$GD/AGENTS.md" "$d/"; cp -r "$GD/toolkit" "$d/"; fi
   log "=== $a $(date +%T) in $d (cap ${cap}s)"
   t0=$(date +%s)
   (cd "$d" && timeout "$cap" "$DSH" --profile headless --patch "$MODEL" "${extra[@]}" --json \

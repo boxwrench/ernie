@@ -18,8 +18,8 @@ log(){ echo "$*" | tee -a "$OUT/progress.log"; }
 SC_PATCH="$OUT/solidcraft.cordis.yml"; sed "s#@TOOLS@#$ROOT/tools#" "$ROOT/tools/solidcraft_mcp/solidcraft.cordis.yml.in" > "$SC_PATCH"
 
 ENV_NOTE="Environment: Linux. On PATH: blender (5.2 LTS), godot (4.7.2 stable), openscad (2021.01), python3, ffmpeg. \
-Work in the current folder. System RAM is tight (a few GB free; the model server uses most of it); a second GPU \
-(AMD RX 7900 XT, 20 GB, ROCm/HIP) is free for rendering."
+Work in the current folder. System RAM is tight (a few GB free; the model server uses most of it). Render on the CPU \
+only, with Cycles on the CPU device (no EEVEE, no GPU): GPU rendering on this machine can crash the model server."
 
 arm_setup(){  # sets prompt, extra, cap, grade
   local d=$1 a=$2 t; extra=(); grade=""

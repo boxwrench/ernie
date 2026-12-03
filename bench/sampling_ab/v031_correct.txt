@@ -1,0 +1,9 @@
+PASS tank rep0 baidu | '333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333'
+PASS tank rep1 top_k=40 | ' 11/18 × 12 = 22/3 hours\n\nTotal = 2 + 22/3 = 6/3 + 22/3 = 28/3 ≈ 9.333 hours\n\nANSWER: 9.33'
+PASS mult rep0 baidu | '9,020\n- 4817 * 3 = 14,451\n- Total: 963,400 + 289,020 + 14,451 = 1,266,871\n\nANSWER: 1266871'
+PASS mult rep1 top_k=40 | '289,020\n- 4817 × 3 = 14,451\n- Sum: 963,400 + 289,020 + 14,451 = 1,266,871\n\nANSWER: 1266871'
+PASS capital rep0 baidu | '0th century, chosen as a compromise between rivals Sydney and Melbourne.\n\nANSWER: Canberra'
+PASS capital rep1 top_k=40 | "y's two largest cities, which had both campaigned to become the capital.\n\nANSWER: Canberra"
+PASS code rep0 baidu | 'ot None:\n            total += float(value.replace(",", ".")) * factor\n    return total\n```'
+PASS code rep1 top_k=40 | ')\n\n    return sum(float(value) * _UNIT_SECONDS[name] for name, value in parts.items())\n```'
+TOTAL 8/8

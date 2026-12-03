@@ -1,8 +1,27 @@
 [
-  {"name": "primes", "api": "completion",
-   "text": "The first 300 prime numbers, separated by commas:\n2, 3, 5, 7, 11, 13,"},
-  {"name": "code", "api": "chat",
-   "text": "Write a Python module that parses ISO-8601 durations such as 'P3DT4H5M6.5S' into total seconds. Include type hints, a docstring, input validation with clear error messages, and pytest tests covering edge cases."},
-  {"name": "prose", "api": "chat",
-   "text": "Write a short story about a lighthouse keeper on a remote island who finds a message in a bottle addressed to someone who died a century ago."}
+ {
+  "name": "primes",
+  "api": "completion",
+  "text": "The first 300 prime numbers, separated by commas:\n2, 3, 5, 7, 11, 13,"
+ },
+ {
+  "name": "code",
+  "api": "chat",
+  "text": "Write a Python module that parses ISO-8601 durations such as 'P3DT4H5M6.5S' into total seconds. Include type hints, a docstring, input validation with clear error messages, and pytest tests covering edge cases."
+ },
+ {
+  "name": "prose",
+  "api": "chat",
+  "text": "Write a short story about a lighthouse keeper on a remote island who finds a message in a bottle addressed to someone who died a century ago."
+ },
+ {
+  "name": "essay",
+  "api": "chat",
+  "text": "Write a long analytical essay weighing the economic, social and environmental trade-offs of high-speed rail versus regional air travel for journeys of 300 to 800 km. Consider construction cost, land use, emissions over a 40-year life, equity of access, and what history suggests about cost overruns. Argue a position and address the strongest counterarguments."
+ },
+ {
+  "name": "math",
+  "api": "chat",
+  "text": "Solve step by step, showing all working: a tank is filled by pipe A in 6 hours and by pipe B in 9 hours, and drained by pipe C in 12 hours. All three start together on an empty tank, but pipe B is shut off after 2 hours. How long in total until the tank is full? Then generalise the method to n pipes with arbitrary start and stop times."
+ }
 ]

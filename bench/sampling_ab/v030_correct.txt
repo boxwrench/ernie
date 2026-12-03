@@ -1,0 +1,9 @@
+PASS tank rep0 baidu | 'Total: \\(2+\\frac{22}{3}=\\frac{28}{3}=9.333333333333334\\) hours.\n\nANSWER: 9.333333333333334'
+FAIL tank rep1 top_k=40 | ''
+PASS mult rep0 baidu | '9,020\n- 4817 * 3 = 14,451\n- Total: 963,400 + 289,020 + 14,451 = 1,266,871\n\nANSWER: 1266871'
+FAIL mult rep1 top_k=40 | ''
+PASS capital rep0 baidu | "ne, the country's two largest cities that both wanted to be the capital.\n\nANSWER: Canberra"
+FAIL capital rep1 top_k=40 | ''
+PASS code rep0 baidu | 'e)\n        if val is not None:\n            total += float(val) * mult\n    return total\n```'
+FAIL code rep1 top_k=40 | ''
+TOTAL 4/8

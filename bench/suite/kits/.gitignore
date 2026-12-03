@@ -1,0 +1,6 @@
+.venv/
+opencode.json
+.tmp/
+__pycache__/
+*.blend1
+.godot/

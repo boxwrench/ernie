@@ -62,6 +62,7 @@ for a in $ARMS; do
   printf '{"arm":"%s","label":"%s","exit":%d,"timed_out":%s,"start":%d,"end":%d,"wall_s":%d,"workdir":"%s","session":"%s"}\n' \
     "$a" "$LABEL" $rc $([ $rc = 124 ] && echo true || echo false) $t0 $t1 $((t1-t0)) "$d" "$sid" > "$d/run.json"
   log "$a exit $rc wall $((t1-t0))s"
+  find "$d" -type d \( -name squashfs-root -o -name .venv -o -name __pycache__ \) -prune -exec rm -rf {} + 2>/dev/null   # tool copies, not results
   rm -rf "$OUT/$a"; mv "$d" "$OUT/$a"; rmdir "$iso"
 done
 log "=== done $(date +%T); analyse with: python3 bench/suite/analyze.py $OUT"

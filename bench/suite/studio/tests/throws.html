@@ -1,0 +1,4 @@
+<!doctype html><html><body style="margin:0"><canvas id=c width=320 height=180></canvas><script>
+const g=document.getElementById('c').getContext('2d'); window.__DURATION=3;
+window.__seek=t=>{ if(t>1) throw new Error('boom at '+t.toFixed(2)); g.fillStyle=`hsl(${t*90},70%,50%)`; g.fillRect(0,0,320,180); };
+</script></body></html>

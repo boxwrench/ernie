@@ -1,3 +1,0 @@
-Review notes on your finished films. Please fix this, re-export the affected video(s), then add a short "Revision" section to REPORT.md saying what you changed and how you verified it.
-
-1. In the 2D version (pagoda2d_full.mp4), the push-in crops the pagoda's top tiers and finial out of frame for part of the shot, and at times the base as well. The whole pagoda should stay readable.

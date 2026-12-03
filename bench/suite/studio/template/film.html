@@ -1,0 +1,141 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Template film</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
+<!-- Libraries are local (../lib). Copy this file to start a film; keep the import map paths relative to it. -->
+<script type="importmap">{"imports":{"three":"../lib/three/three.module.js","three/addons/":"../lib/three/addons/","gsap":"../lib/gsap/index.js","studio/":"../lib/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { Water } from 'three/addons/objects/Water.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { VignetteShader } from 'three/addons/shaders/VignetteShader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { gsap } from 'gsap';
+import { VoxelModel, PALETTE, vary } from '../lib/voxel.js';
+import { particles, presets } from '../lib/fx.js';
+import { build as buildTurtle } from './heroes/turtle.js';
+
+const DURATION = 5;                       // seconds; every moment is a function of t in [0, DURATION)
+const W = innerWidth, H = innerHeight;
+
+// ---------- renderer, scene, camera
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.6;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x9fb3c8, 0.004);
+const camera = new THREE.PerspectiveCamera(45, W / H, 0.5, 4000);
+
+// ---------- sky, sun, light
+const sky = new Sky(); sky.scale.setScalar(10000); scene.add(sky);
+sky.material.uniforms.turbidity.value = 6; sky.material.uniforms.rayleigh.value = 2.2;
+sky.material.uniforms.mieCoefficient.value = 0.004; sky.material.uniforms.mieDirectionalG.value = 0.85;
+const sunLight = new THREE.DirectionalLight(0xffffff, 2.5);
+sunLight.castShadow = true; sunLight.shadow.mapSize.set(2048, 2048);
+Object.assign(sunLight.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 300 });
+scene.add(sunLight, sunLight.target);
+const hemi = new THREE.HemisphereLight(0xbcd4ff, 0x3a2f25, 0.6); scene.add(hemi);
+const sunDir = new THREE.Vector3();
+
+// ---------- water (needs its normal map loaded before the first frame)
+const waterNormals = await new THREE.TextureLoader().loadAsync('../lib/three/textures/waternormals.jpg');
+waterNormals.wrapS = waterNormals.wrapT = THREE.RepeatWrapping;
+const water = new Water(new THREE.PlaneGeometry(4000, 4000), {
+  textureWidth: 512, textureHeight: 512, waterNormals, sunDirection: new THREE.Vector3(), sunColor: 0xffffff,
+  waterColor: 0x0b3a52, distortionScale: 3.2, fog: true });
+water.rotation.x = -Math.PI / 2; scene.add(water);
+
+// ---------- voxel island and a small tower (0.5 world units per voxel)
+const island = new VoxelModel(0.5);
+for (let x = -40; x <= 40; x++) for (let z = -40; z <= 40; z++) {
+  const r = Math.hypot(x, z) + 4 * Math.sin(x * 0.21) * Math.cos(z * 0.17);   // ragged shoreline
+  const top = Math.round(6 - r * 0.16);
+  for (let y = -4; y <= top; y++) island.set(x, y, z, vary(y === top ? (top > 2 ? PALETTE.grass : PALETTE.sand) : PALETTE.stone, x, y, z, 0.12));
+}
+scene.add(island.toMesh());
+const tower = new VoxelModel(0.5);
+tower.cylinder(0, 6, 0, 5, 3, PALETTE.darkStone);
+for (let tier = 0; tier < 3; tier++) {
+  const y = 9 + tier * 7, r = 4 - tier;
+  tower.cylinder(0, y, 0, r, 5, PALETTE.redLacquer, { hollow: true });
+  tower.cylinder(0, y + 5, 0, r + 2.5, 1, PALETTE.roofTile);                        // eave
+  for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) tower.set(dx * (r + 2), y + 6, dz * (r + 2), PALETTE.roofTile); // upturned corners
+  for (const [dx, dz] of [[r + 2, 0], [-(r + 2), 0], [0, r + 2], [0, -(r + 2)]]) tower.set(dx, y + 4, dz, PALETTE.lantern);    // lanterns
+}
+tower.cone(0, 30, 0, 1.5, 5, PALETTE.gold);
+scene.add(tower.toMesh({ emissive: new Map([[PALETTE.lantern, 6]]) }));
+
+// ---------- a hero with moving parts (see heroes/turtle.js): place it, then pose it every frame
+const turtle = buildTurtle(); turtle.scale.setScalar(0.35); scene.add(turtle);
+
+// ---------- particles (pure functions of t)
+const embers = particles(presets.embers({ count: 300, origin: [0, 4, 0], spread: 4, size: 0.5 }));
+scene.add(embers.points);
+
+// ---------- post-processing: bloom for the lanterns, a vignette for the film look
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.55, 0.5, 0.85));   // strength, radius, threshold
+const vignette = new ShaderPass(VignetteShader); vignette.uniforms.offset.value = 1.0; vignette.uniforms.darkness.value = 1.15;
+composer.addPass(vignette);
+composer.addPass(new OutputPass());
+
+// ---------- timeline: GSAP tweens a plain state object; nothing reads the wall clock
+const S = { sunElev: 2, exposure: 0.45, bloom: 0.55 };
+const tl = gsap.timeline({ paused: true });
+tl.to(S, { sunElev: 14, exposure: 0.62, duration: DURATION, ease: 'sine.inOut' }, 0);
+tl.to(S, { bloom: 0.3, duration: 2, ease: 'power1.out' }, 3);
+
+// ---------- camera: a list of shots, each a path for the camera and a path for where it looks
+const v = (x, y, z) => new THREE.Vector3(x, y, z);
+const SHOTS = [
+  { from: 0, to: 2.6, ease: 'power1.inOut',                                                     // low approach over the water
+    pos: new THREE.CatmullRomCurve3([v(70, 3, 70), v(48, 4, 46), v(32, 6, 30)]),
+    look: new THREE.CatmullRomCurve3([v(0, 8, 0), v(0, 9, 0)]) },
+  { from: 2.6, to: DURATION, ease: 'sine.inOut',                                                // rising arc around the tower
+    pos: new THREE.CatmullRomCurve3([v(22, 10, -24), v(4, 18, -30), v(-18, 24, -20)]),
+    look: new THREE.CatmullRomCurve3([v(0, 12, 0), v(0, 16, 0)]) },
+];
+function placeCamera(t) {
+  const s = SHOTS.find(s => t < s.to) ?? SHOTS[SHOTS.length - 1];
+  const k = gsap.parseEase(s.ease)(THREE.MathUtils.clamp((t - s.from) / (s.to - s.from), 0, 1));
+  camera.position.copy(s.pos.getPoint(k)); camera.lookAt(s.look.getPoint(k));
+}
+
+// ---------- one frame at time t: the only place the scene changes
+function renderAt(t) {
+  tl.seek(t, false);
+  const phi = THREE.MathUtils.degToRad(90 - S.sunElev), theta = THREE.MathUtils.degToRad(110);   // sun azimuth: keep it off the lens axis of your shots
+  sunDir.setFromSphericalCoords(1, phi, theta);
+  sky.material.uniforms.sunPosition.value.copy(sunDir);
+  water.material.uniforms.sunDirection.value.copy(sunDir);
+  water.material.uniforms.time.value = t * 0.8;
+  sunLight.position.copy(sunDir).multiplyScalar(150); sunLight.color.setHSL(0.07 + S.sunElev * 0.004, 0.8, 0.6);
+  renderer.toneMappingExposure = S.exposure;
+  composer.passes[1].strength = S.bloom;
+  embers.update(t);
+  turtle.position.set(26 - t * 1.4, 0.4, 20 - t * 1.1); turtle.rotation.y = -2.25; turtle.userData.pose(t);   // swims toward the shore
+  placeCamera(t);
+  composer.render();
+}
+
+// ---------- the film contract
+window.__DURATION = DURATION;
+window.__seek = t => renderAt(t);
+
+// Live viewing: open film.html?play to watch in real time, film.html?orbit to look around freely at t=2.
+const q = new URLSearchParams(location.search);
+if (q.has('orbit')) {
+  const oc = new OrbitControls(camera, renderer.domElement); oc.target.set(0, 12, 0);
+  const loop = () => { tl.seek(2, false); embers.update(2); oc.update(); composer.render(); requestAnimationFrame(loop); }; loop();
+} else if (q.has('play')) {
+  const t0 = performance.now(); const loop = () => { renderAt(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); }; loop();
+} else renderAt(0);
+</script></body></html>

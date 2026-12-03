@@ -82,6 +82,7 @@ for a in $ARMS; do
   tools="local"; case $a in cad_sc_*) tools="solidcraft 0.52 MCP on nautilus via ssh";; esac
   printf '{"arm":"%s","label":"%s","variant":"%s","exit":%d,"timed_out":%s,"start":%d,"end":%d,"wall_s":%d,"workdir":"%s","session":"%s","mem_available_mb_at_start":%d,"tools":"%s","continues":%d,"guide":%s,"effort":"%s"}\n' \
     "$a" "$LABEL" "$VARIANT" $rc $([ $rc = 124 ] && echo true || echo false) $t0 $t1 $((t1-t0)) "$d" "$sid" "$free_mb" "$tools" $conts $([ "${GUIDE:-0}" = 1 ] && echo true || echo false) "$(grep -o 'reasoningEffort: [a-z]*' "$MODEL" | cut -d' ' -f2)" > "$d/run.json"
+  find "$d" -type d \( -name squashfs-root -o -name .venv -o -name __pycache__ \) -prune -exec rm -rf {} + 2>/dev/null   # tool copies, not results
   rm -rf "$OUT/$a"; mv "$d" "$OUT/$a"; rmdir "$iso"
   log "$a exit $rc wall $((t1-t0))s"
   if [ -n "$grade" ]; then  # hidden grader, only after the arm is over and moved out of reach

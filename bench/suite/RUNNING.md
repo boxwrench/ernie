@@ -19,6 +19,22 @@ One page for an agent or a person who wants to put a new model through everythin
 Each capability arm has hidden graders (`capability/*/hidden/`) that run only after the arm ends. Reading them during a
 run is contamination and invalidates the arm.
 
+## Studio and kits
+
+The film studio (`studio/`) and the starter kits (`kits/{blender,cad,godot}/`) are the same pattern: a short
+`AGENTS.md` (about 10 lines), pinned libraries with `VERSIONS.txt`, CPU-only `tools/` (a renderer, a turntable that
+prints four views + a silhouette + the real size, and an inspect/check tool), one working `template/` scene + one hero
+part, `tests/run.sh`, `README.md` and `RESEARCH.md`. Tools and working examples beat prose, so the notes stay short
+(`kits/LESSONS.md`). Every model gets a way to be looked at alone and a printed real-world size, because auto-fit views
+hid a 64x scale error (`studio/LESSONS.md`).
+
+Briefs are written like an artist/director, not a spec: a concrete picture, then sizes in metres (1 unit = 1 m), then
+the deliverables (`studio/prompt_kaiju.txt`). Stated sizes were the single biggest fix for scale errors
+(`studio/LESSONS.md`, run 3). Renders default to 854x480 with 4 workers; winners are re-rendered higher. Runs launch
+through `data/run/studio/run_studio.sh` with `KIT`/`LABEL`/`CAP`/`PROMPT` under a systemd user unit, and results are
+reviewed by contact sheet, turntable and wide views, not by score alone. See `docs/WORKFLOW.md` for the end-to-end
+workflow and `studio/LESSONS.md` / `kits/LESSONS.md` for what the runs taught us.
+
 ## Settings that matter
 
 - **Reasoning effort: low.** Measured on ERNIE 5.5 Flash: low was 3 to 5 times faster than high with the same scores on

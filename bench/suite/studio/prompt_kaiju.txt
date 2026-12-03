@@ -1,0 +1,12 @@
+Make an epic, cinematic voxel film: Godzilla approaches an island from the ocean, meets Mothra at a celestial pagoda, and there is a battle.
+
+Godzilla wades in from the open sea, each heavy stride throwing up spray, his back plates flickering blue. He stops below the pagoda and roars, jaw wide, tail lashing the shallows. Mothra answers, dropping out of the clouds on slow beats of her great wings. The battle is a trade of blows: her dive, his tail sweep, then his atomic breath against her storm of golden scales. The pagoda's lanterns burn through it all.
+
+Scale (1 world unit = 1 m): Godzilla about 50 m tall, Mothra's wingspan about 60 m, the pagoda about 30 m, the island about 150 m across.
+
+Requirements:
+- 30–45 seconds, built as `film.html` in this folder from `template/film.html`, driven by one timeline: `window.__seek(t)` and `window.__DURATION`.
+- Render the final film with `tools/render_film.py film.html` to `film.mp4` (854x480, 30 fps, the default) with a poster frame from the climax (`--poster T`).
+- `README.md` with the beat sheet (time → event → camera), how to watch and re-render it, and an honest note on what turned out well and what didn't.
+
+Read AGENTS.md first: it explains the studio, the tools and how to work here.

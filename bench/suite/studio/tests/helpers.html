@@ -1,0 +1,45 @@
+<!doctype html><html><body style="margin:0;overflow:hidden">
+<script type="importmap">{"imports":{"three":"../lib/three/three.module.js","three/addons/":"../lib/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { VoxelModel, fromProfiles } from '../lib/voxel.js';
+import { particles, presets } from '../lib/fx.js';
+const fails = [];
+// 1. hidden-voxel culling: a filled sphere renders only its surface
+const m = new VoxelModel(1); m.sphere(0, 0, 0, 10, 0x88aaff);
+const inside = (x, y, z) => x*x + y*y + z*z <= 100;
+let filled = 0, surface = 0;
+for (let x = -10; x <= 10; x++) for (let y = -10; y <= 10; y++) for (let z = -10; z <= 10; z++) if (inside(x, y, z)) {
+  filled++; if (![[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].every(([a,b,c]) => inside(x+a, y+b, z+c))) surface++; }
+if (m.count !== filled) fails.push(`count ${m.count} != ${filled}`);
+const g = m.toMesh(); let inst = 0; g.traverse(o => { if (o.isInstancedMesh) inst += o.count; });
+if (inst !== surface) fails.push(`instances ${inst} != surface ${surface}`);
+// 2. box, cylinder, cone, line, mirror all add voxels; emissive colour goes to its own mesh
+const b = new VoxelModel(); b.box(0,0,0,3,3,3,0x111111); const n1 = b.count; b.cylinder(10,0,0,3,5,0x222222); b.cone(20,0,0,3,4,0x333333);
+b.line([0,10,0],[5,15,0],0x444444); const n2 = b.count; b.mirrorX(0); 
+if (n1 !== 64) fails.push(`box count ${n1} != 64`); if (!(n2 > n1)) fails.push('shapes added nothing'); if (!(b.count > n2)) fails.push('mirrorX added nothing');
+b.set(0, 30, 0, 0xffcc66); const gb = b.toMesh({ emissive: new Map([[0xffcc66, 3]]) });
+let em = 0; gb.traverse(o => { if (o.isInstancedMesh && o.material.emissive.getHex() !== 0) em += o.count; });
+if (em !== 1) fails.push(`emissive instances ${em} != 1`);
+// 3. particles are a pure function of t
+for (const name of ['embers', 'sparks', 'scales', 'rain', 'spray']) {
+  const p = particles(presets[name]({ count: 300, seed: 7, at: 2.8 }));
+  p.update(3); const a = Array.from(p.points.geometry.attributes.position.array);
+  p.update(7.5); p.update(3); const c = p.points.geometry.attributes.position.array;
+  if (a.some((v, i) => v !== c[i])) fails.push(`${name} not deterministic`);
+  if (a.every(v => v === 0)) fails.push(`${name} all zero`);
+}
+// 4. fromProfiles: the voxel where the side and front (and top) outlines overlap, coloured by the side view
+const fp = fromProfiles({ side: ['GG', 'BB'], front: ['###', '###'], colors: { G: 0x00ff00, B: 0x0000ff } });
+if (fp.count !== 12) fails.push(`fromProfiles count ${fp.count} != 12`);
+let greens = 0; fp.forEach((x, y, z, c) => { if (c === 0x00ff00) { greens++; if (y !== 1) fails.push('top row should be y=1'); } });
+if (greens !== 6) fails.push(`fromProfiles greens ${greens} != 6`);
+const fp2 = fromProfiles({ side: ['GG', 'GG'], front: ['###', '###'], top: ['#..', '#..'], colors: { G: 0x00ff00 } });
+if (fp2.count !== 4) fails.push(`fromProfiles with top count ${fp2.count} != 4`);
+const fp3 = fromProfiles({ side: ['G'], front: ['#'], colors: { G: 1 }, at: [10, 20, 30] });
+if (!fp3.has(10, 20, 30)) fails.push('fromProfiles at offset');
+// 5. a voxel size that looks like a grid size fails loudly
+try { new VoxelModel(64); fails.push('VoxelModel(64) should throw'); } catch (e) { if (!/edge length/.test(e.message)) fails.push('VoxelModel(64) message: ' + e.message); }
+window.__TEST = fails.length ? 'fail: ' + fails.join('; ') : 'ok';
+window.__DURATION = 1; window.__seek = () => {};
+</script></body></html>

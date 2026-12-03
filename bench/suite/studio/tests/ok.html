@@ -1,0 +1,4 @@
+<!doctype html><html><body style="margin:0;overflow:hidden"><canvas id=c></canvas><script>
+const c=document.getElementById('c'); c.width=innerWidth; c.height=innerHeight; const g=c.getContext('2d'); window.__DURATION=2;
+window.__seek=t=>{ g.fillStyle=`hsl(${t*120},70%,50%)`; g.fillRect(0,0,c.width,c.height); g.fillStyle='#fff'; g.font='60px sans-serif'; g.fillText(t.toFixed(2),40,100); };
+</script></body></html>

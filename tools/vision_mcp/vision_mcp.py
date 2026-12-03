@@ -104,12 +104,12 @@ def _chrome_render(path: str, width: int, height: int, wait_ms: int, budget_s: f
     url = f"http://127.0.0.1:{srv.server_address[1]}/{urllib.parse.quote(name)}"
     prof = tempfile.mkdtemp(prefix="vision-chrome-")
     # Standard automation flags (as Puppeteer's defaults): no background networking, which otherwise stalls a fresh
-    # profile's first navigation. Headless Chrome renders WebGL in software unless told to use the GPU; use it, and
-    # allow SwiftShader only as the fallback when no usable GPU is present.
+    # profile's first navigation. WebGL renders in software (SwiftShader) only: GPU work on a machine that is also
+    # serving the model can corrupt the model server, so the GPU is never used here.
     proc = subprocess.Popen(["google-chrome", "--headless=new", "--no-first-run", "--no-default-browser-check",
                              "--disable-background-networking", "--disable-component-update", "--disable-sync",
                              "--disable-extensions", "--disable-default-apps", "--password-store=basic",
-                             "--use-mock-keychain", "--hide-scrollbars", "--enable-gpu", "--ignore-gpu-blocklist",
+                             "--use-mock-keychain", "--hide-scrollbars", "--disable-gpu", "--use-angle=swiftshader",
                              "--enable-unsafe-swiftshader",
                              "--remote-debugging-port=0", f"--user-data-dir={prof}", f"--window-size={width},{height}",
                              "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

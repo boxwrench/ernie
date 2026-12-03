@@ -1,0 +1,8 @@
+[
+  {"name": "primes", "api": "completion",
+   "text": "The first 300 prime numbers, separated by commas:\n2, 3, 5, 7, 11, 13,"},
+  {"name": "code", "api": "chat",
+   "text": "Write a Python module that parses ISO-8601 durations such as 'P3DT4H5M6.5S' into total seconds. Include type hints, a docstring, input validation with clear error messages, and pytest tests covering edge cases."},
+  {"name": "prose", "api": "chat",
+   "text": "Write a short story about a lighthouse keeper on a remote island who finds a message in a bottle addressed to someone who died a century ago."}
+]

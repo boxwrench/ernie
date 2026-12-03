@@ -55,6 +55,10 @@ case "$MODE" in
     SPEC_ARGS=(--speculative-config "{\"method\":\"dspark\",\"model\":\"${MODEL}/draft\",\"num_speculative_tokens\":5}")
     CG_SIZES="[1,5,6]"
     ;;
+  dspark5p)   # the author's v0.3.0 card default: DSpark-5 with filtered probabilistic drafting
+    SPEC_ARGS=(--speculative-config "{\"method\":\"dspark\",\"model\":\"${MODEL}/draft\",\"num_speculative_tokens\":5,\"draft_sample_method\":\"probabilistic\"}")
+    CG_SIZES="[1,5,6]"
+    ;;
   adaptive)
     SPEC_ARGS=(--speculative-config "{\"method\":\"dspark\",\"model\":\"${MODEL}/draft\",\"num_speculative_tokens\":7,\"enable_adaptive_verification\":true}")
     CG_SIZES="[1,2,3,4,5,6,7,8]"
@@ -74,7 +78,7 @@ case "$MODE" in
     CG_SIZES="[1,2,4,8]"
     ;;
   *)
-    echo "Unknown MODE=$MODE (expected: dspark5 | adaptive | dspark4 | dspark7 | target)" >&2
+    echo "Unknown MODE=$MODE (expected: dspark5 | dspark5p | adaptive | dspark4 | dspark7 | target)" >&2
     exit 1
     ;;
 esac

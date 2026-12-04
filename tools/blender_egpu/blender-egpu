@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Blender with Cycles on the RX 7900 XT eGPU (USB4/TB5). Why the flags (2026-12-03, data/run/egpu/):
+#  - Thunderbolt does not carry PCIe atomics, so ROCm cannot do "hostcall"; Blender's shipped HIP kernels contain
+#    device-side assert() -> printf -> hostcall, so every shading kernel fails ("Unknown HIP error ... shade_surface").
+#  - Fix: compile kernels locally (CYCLES_HIP_ADAPTIVE_COMPILE, ~25 s once per feature set, cached in ~/.cache/cycles)
+#    with -DNDEBUG (no asserts) and buffered printf (no hostcall). HIP-RT off (its source fails to build adaptively).
+#  - Pinned to the eGPU only (ROCm device 1); never touches the iGPU that ERNIE serves on.
+# Usage: same as blender, e.g. blender-egpu -b scene.blend -f 1
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+export PATH="/opt/rocm-7.2.2/bin:$PATH" CYCLES_HIP_ADAPTIVE_COMPILE=1 CYCLES_HIP_EXTRA_CFLAGS="-DNDEBUG -mprintf-kind=buffered"
+export ROCR_VISIBLE_DEVICES=1 HIP_VISIBLE_DEVICES=0 BLENDER_USER_SCRIPTS="$here/scripts" KIT_EGPU=1
+# Kernel cache: ~/.cache/cycles if writable (shared, compiled once), else a local one (sandboxed runs).
+mkdir -p "$HOME/.cache/cycles/kernels" 2>/dev/null; [ -w "$HOME/.cache/cycles/kernels" ] || export XDG_CACHE_HOME="$PWD/.cache"
+exec "$HOME/.local/bin/blender" "$@"

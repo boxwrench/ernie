@@ -45,7 +45,7 @@ def main():
     samples = int(opt.get("samples", 16))
     engine = opt.get("engine", "CYCLES").upper()
     if engine in kit.GPU_ENGINES or engine.startswith("BLENDER_EEVEE"):
-        fail(f"{engine} needs a GPU; this kit is CPU-only (CYCLES device CPU or WORKBENCH)")
+        fail(f"{engine} is not supported; use CYCLES (eGPU or CPU, chosen for you) or WORKBENCH")
 
     col_name = opt.get("collection")
     if col_name:

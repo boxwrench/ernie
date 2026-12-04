@@ -24,15 +24,15 @@ tests/run.sh          builds/renders the template, turntable, guards, inspect, M
 
 ```bash
 # build the example scene (default 1280x720, 64 samples)
-blender -b --factory-startup -P template/build_scene.py -- --outdir .
+blender-egpu -b --factory-startup -P template/build_scene.py -- --outdir .
 
 # look at the pagoda alone: 5 views + real size
 python3 tools/turntable.py scene.blend --collection Pagoda
 
 # check the saved scene's data
-blender -b scene.blend -P tools/inspect.py
+blender-egpu -b scene.blend -P tools/inspect.py
 
-# render a short clip (CPU; --estimate first)
+# render a short clip (eGPU via blender-egpu, else CPU; --estimate first)
 python3 tools/render.py scene.blend --estimate
 python3 tools/render.py scene.blend --frames 1-240 --samples 32 --out shot.mp4
 
@@ -42,8 +42,8 @@ bash tests/run.sh
 
 ## Rules
 
-- **CPU only.** Cycles with `device='CPU'`, or Workbench. Never EEVEE/OptiX/HIP; the
-  tools refuse them with a clear error. No GPU, no browser GL.
+- **Cycles on the eGPU** under `blender-egpu` (`kit.setup_render` picks the device and prints a
+  `kit:` line; it warns if it has to fall back to CPU), else CPU. Workbench works too. Never EEVEE/OptiX.
 - **1 unit = 1 m, Z up.** The turntable and inspect print the real size; auto-fit views
   can hide a scale error, so always read the printed size.
 - **Foreground only.** A backgrounded render is killed when the shell call returns.

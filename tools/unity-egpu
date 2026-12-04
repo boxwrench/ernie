@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Unity editor with graphics pinned to the RX 7900 XT eGPU (Vulkan via RADV; GL fallback via DRI_PRIME), never the iGPU
+# that ERNIE serves on. Usage: unity-egpu <project-dir> [extra editor args]
+export MESA_VK_DEVICE_SELECT=1002:744c MESA_VK_DEVICE_SELECT_FORCE_DEFAULT_DEVICE=1 DRI_PRIME=pci-0000_65_00_0
+export DISPLAY="${DISPLAY:-:0}" XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
+P="$(realpath "${1:?project dir}")"; shift
+exec "$HOME/Unity/Hub/Editor/6000.3.30f1/Editor/Unity" -projectPath "$P" -force-vulkan -logFile "$P/Logs/Editor.log" "$@"

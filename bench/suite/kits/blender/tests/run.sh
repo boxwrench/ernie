@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for the Blender kit. CPU only, tiny renders, one heavy process at a time.
+# Tests for the Blender kit. tiny renders (eGPU via blender-egpu when installed, else CPU), one heavy process at a time.
 #   bash tests/run.sh
 set -u
 cd "$(dirname "$0")/.."
@@ -52,9 +52,9 @@ else
   bad "turntable" "rc $rc: $out"
 fi
 
-# 3. Misuse guard: a GPU engine is refused with a clear CPU-only message.
+# 3. Misuse guard: a GPU engine is refused with a clear message.
 out=$(python3 tools/render.py "$T/scene.blend" --engine EEVEE --out "$T/x.mp4" 2>&1); rc=$?
-{ [ $rc -ne 0 ] && echo "$out" | grep -qi "CPU-only"; } && ok "misuse guard refuses EEVEE" \
+{ [ $rc -ne 0 ] && echo "$out" | grep -qi "not supported"; } && ok "misuse guard refuses EEVEE" \
   || bad "misuse guard" "rc $rc: $out"
 out=$(python3 tools/render.py "$T/scene.blend" --scale 200 --out "$T/y.mp4" 2>&1); rc=$?
 { [ $rc -ne 0 ] && echo "$out" | grep -q "above 100%"; } && ok "misuse guard refuses --scale 200" \
@@ -76,7 +76,7 @@ out=$(python3 tools/render.py "$T/scene.blend" --estimate --samples 16 --res 320
 { [ $rc -eq 0 ] && echo "$out" | grep -q "estimate:"; } && ok "render --estimate prints a time guess" \
   || bad "estimate" "rc $rc: $out"
 
-# 7. A short CPU render to MP4 (the video path).
+# 7. A short render to MP4 (the video path).
 out=$(python3 tools/render.py "$T/scene.blend" --frames 1-2 --samples 8 --res 320x180 --fps 2 \
       --out "$T/clip.mp4" 2>&1); rc=$?
 d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$T/clip.mp4" 2>/dev/null)
@@ -84,6 +84,14 @@ if [ $rc -eq 0 ] && [ -s "$T/clip.mp4" ] && python3 -c "import sys;sys.exit(0 if
   ok "render.py -> clip.mp4 (2 frames, $(printf '%s' "$d") s)"
 else
   bad "mp4 render" "rc $rc dur '${d:-none}': $out"
+fi
+
+# 8. When blender-egpu is installed, kit.setup_render really puts Cycles on the eGPU (no silent CPU fallback).
+if [ -x "$HOME/.local/bin/blender-egpu" ]; then
+  out=$( "$HOME/.local/bin/blender-egpu" -b --factory-startup -P template/build_scene.py -- --outdir "$T/g" \
+         --samples 8 --res 320x180 2>&1 ); rc=$?
+  { [ $rc -eq 0 ] && echo "$out" | grep -q "kit: Cycles on GPU" && [ -s "$T/g/render.png" ]; } \
+    && ok "blender-egpu renders the template on the GPU" || bad "egpu render" "rc $rc: $(echo "$out" | grep -E 'kit:|rror' | head -3)"
 fi
 
 echo "----"

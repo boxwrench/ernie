@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Render a .blend on the CPU, foreground, with progress and a time estimate.
+"""Render a .blend (Cycles on the eGPU via blender-egpu, else CPU), foreground, with progress and a time estimate.
 
   python3 tools/render.py scene.blend --out shot.mp4
   python3 tools/render.py scene.blend --estimate          # test frame -> projected minutes
   python3 tools/render.py scene.blend --frames 1-24 --samples 16 --scale 50 --out clip.mp4
 
-CPU only: Cycles device='CPU' or Workbench. EEVEE/OptiX/HIP are refused. Runs in
+Cycles (device chosen for you) or Workbench; EEVEE/OptiX are refused. Runs in
 the foreground; a backgrounded render is killed when your shell call returns.
 """
 import argparse
@@ -17,7 +17,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BLENDER = os.environ.get("BLENDER_BIN", os.path.expanduser("~/.local/bin/blender"))
+_EGPU = os.path.expanduser("~/.local/bin/blender-egpu")   # Cycles on the eGPU; plain blender = CPU
+BLENDER = os.environ.get("BLENDER_BIN", _EGPU if os.path.exists(_EGPU) else os.path.expanduser("~/.local/bin/blender"))
 GPU = {"BLENDER_EEVEE", "BLENDER_EEVEE_NEXT", "EEVEE", "OPTIX", "HIP", "CUDA",
        "VULKAN", "METAL"}
 
@@ -68,17 +69,18 @@ def main():
         return die(f"blender not found at {BLENDER} (set BLENDER_BIN)")
     eng = a.engine.upper()
     if eng in GPU or eng.startswith("BLENDER_EEVEE"):
-        return die(f"{a.engine} needs a GPU; this kit is CPU-only. Use --engine CYCLES "
-                   f"(device CPU) or BLENDER_WORKBENCH.")
+        return die(f"{a.engine} is not supported here. Use --engine CYCLES (eGPU or CPU, "
+                   f"chosen for you) or BLENDER_WORKBENCH.")
     if eng not in ("CYCLES", "BLENDER_WORKBENCH"):
         return die(f"unknown engine {a.engine!r}; use CYCLES or BLENDER_WORKBENCH")
     if a.samples < 1 or a.scale < 1:
         return die("samples and scale must be >= 1")
     if a.scale > 100 and not a.force:
-        return die(f"--scale {a.scale} renders above 100%; that is slow on CPU. "
+        return die(f"--scale {a.scale} renders above 100%; that is slow. "
                    f"Use --force if you mean it.")
-    if a.samples > 256 and not a.force:
-        return die(f"--samples {a.samples} is a lot on CPU; use --force if you mean it.")
+    cap = 1024 if "egpu" in BLENDER else 256
+    if a.samples > cap and not a.force:
+        return die(f"--samples {a.samples} is a lot (cap {cap}); use --force if you mean it.")
     if not wait_for_mem():
         return die("not enough free memory (< 3 GB); wait for the model server to free some")
 
@@ -87,14 +89,14 @@ def main():
         tmp = os.path.join(HERE, ".render_tmp")
         test_samples = max(1, min(a.samples, 32))
         cmd = [BLENDER, "-b", "--factory-startup", "-P", os.path.join(HERE, "_render.py"),
-               "--", "--blend", a.blend, "--outdir", tmp, "--frames", "1",
+               "--", "--blend", a.blend, "--outdir", tmp, "--frames", "1-2",
                "--engine", eng, "--samples", str(test_samples),
                "--res", f"{test_res[0]}x{test_res[1]}"]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode:
             sys.stderr.write(r.stderr)
             return die(f"test render failed (rc {r.returncode})")
-        m = re.search(r"s_per_frame=([0-9.]+)", r.stdout)
+        m = re.search(r"s_per_frame_warm=([0-9.]+)", r.stdout)   # 2nd frame: excludes kernel compile
         if not m:
             return die("no s_per_frame in the test render output")
         spf = float(m.group(1))

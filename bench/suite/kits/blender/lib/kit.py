@@ -1,4 +1,4 @@
-"""CPU-only bpy helpers for the ERNIE Blender kit (MIT).
+"""bpy helpers for the ERNIE Blender kit (MIT). Cycles runs on the eGPU under blender-egpu, else on the CPU.
 
 Run inside Blender:  blender -b --factory-startup -P script.py
 In a script next to this kit:
@@ -6,8 +6,9 @@ In a script next to this kit:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
     import kit
 
-One world unit is one metre, Z is up. Everything here stays on the CPU: Cycles
-with device='CPU', or Workbench. EEVEE/OptiX/HIP raise KitError.
+One world unit is one metre, Z is up. Cycles uses the eGPU when Blender was started
+with blender-egpu (env KIT_EGPU=1), otherwise the CPU; Workbench also works.
+EEVEE/OptiX (and asking for HIP by name) raise KitError: the device is chosen for you.
 """
 import math
 import os
@@ -49,14 +50,37 @@ def reset_scene():
     return sc
 
 
+def _cycles_device():
+    """'GPU' (HIP on the eGPU, no HIP-RT) under blender-egpu, else 'CPU'."""
+    if os.environ.get("KIT_EGPU") != "1":
+        return "CPU"
+    try:
+        p = bpy.context.preferences.addons["cycles"].preferences
+        p.compute_device_type = "HIP"
+        p.refresh_devices()
+        if hasattr(p, "use_hiprt"):
+            p.use_hiprt = False
+        hip = [d for d in p.devices if d.type == "HIP"]
+        for d in p.devices:
+            d.use = d.type == "HIP"
+        if hip:
+            print(f"kit: Cycles on GPU ({hip[0].name})", flush=True)
+            return "GPU"
+        why = "no /dev/kfd (GPU not passed into this sandbox)" if not os.path.exists("/dev/kfd") else "no HIP device found"
+        print(f"kit: WARNING GPU requested but {why}; rendering on CPU (slower)", flush=True)
+    except Exception as e:
+        print(f"kit: GPU setup failed ({e}); using CPU", flush=True)
+    return "CPU"
+
+
 def setup_render(engine="CYCLES", samples=32, res=(1280, 720), percentage=100,
                  denoise=False, bounces=None):
-    """Set engine/resolution and force the CPU. Refuse GPU engines."""
+    """Set engine/resolution; Cycles goes on the eGPU under blender-egpu, else the CPU."""
     eng = engine.upper()
     if eng in GPU_ENGINES or eng.startswith("BLENDER_EEVEE"):
         raise KitError(
-            f"{engine!r} needs a GPU; this kit is CPU-only. Use engine='CYCLES' "
-            f"(device CPU) or engine='BLENDER_WORKBENCH'.")
+            f"{engine!r} is not supported here. Use engine='CYCLES' (the kit picks the "
+            f"eGPU or CPU for you) or engine='BLENDER_WORKBENCH'.")
     if eng not in CPU_ENGINES:
         raise KitError(f"unknown engine {engine!r}; use CYCLES or BLENDER_WORKBENCH")
     sc = _scene()
@@ -67,7 +91,7 @@ def setup_render(engine="CYCLES", samples=32, res=(1280, 720), percentage=100,
     sc.render.film_transparent = False
     sc.render.threads_mode = "AUTO"
     if eng == "CYCLES":
-        sc.cycles.device = "CPU"
+        sc.cycles.device = _cycles_device()
         sc.cycles.samples = int(samples)
         sc.cycles.use_adaptive_sampling = True
         try:

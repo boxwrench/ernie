@@ -5,7 +5,7 @@
   python3 tools/turntable.py scene.blend --out tt.png --size 400 --samples 16
 
 The views auto-fit, so always read the real size it prints (1 unit = 1 m, Z up) and
-compare it with the size you planned. CPU only: Cycles device='CPU' or Workbench.
+compare it with the size you planned. Cycles (eGPU via blender-egpu, else CPU) or Workbench.
 """
 import argparse
 import json
@@ -20,7 +20,8 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-BLENDER = os.environ.get("BLENDER_BIN", os.path.expanduser("~/.local/bin/blender"))
+_EGPU = os.path.expanduser("~/.local/bin/blender-egpu")   # Cycles on the eGPU; plain blender = CPU
+BLENDER = os.environ.get("BLENDER_BIN", _EGPU if os.path.exists(_EGPU) else os.path.expanduser("~/.local/bin/blender"))
 GPU = {"BLENDER_EEVEE", "BLENDER_EEVEE_NEXT", "EEVEE", "OPTIX", "HIP", "CUDA",
        "VULKAN", "METAL"}
 
@@ -62,8 +63,8 @@ def main():
         return die(f"blender not found at {BLENDER} (set BLENDER_BIN)")
     eng = a.engine.upper()
     if eng in GPU or eng.startswith("BLENDER_EEVEE"):
-        return die(f"{a.engine} needs a GPU; this kit is CPU-only. Use --engine CYCLES "
-                   f"(device CPU) or BLENDER_WORKBENCH.")
+        return die(f"{a.engine} is not supported here. Use --engine CYCLES (eGPU or CPU, "
+                   f"chosen for you) or BLENDER_WORKBENCH.")
     if eng not in ("CYCLES", "BLENDER_WORKBENCH"):
         return die(f"unknown engine {a.engine!r}; use CYCLES or BLENDER_WORKBENCH")
     if a.size < 32 or a.samples < 1:

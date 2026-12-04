@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Unity MCP server for ERNIE (dsh stdio): one tool per command group, trimmed to what scene work needs (~13 tools, ~5K tokens).
+# Usage: unity-mcp <project-dir>
+export UNITY_NO_BANNER=1 UNITY_NON_INTERACTIVE=1
+G="gameobject,component,scene,material,lighting,capture,console,script,script_eval,editor_playmode,asset,prefab,editor"
+exec "$HOME/.local/bin/unity" mcp --project-path "${1:?project dir}" --tool-groups --tools "$G"

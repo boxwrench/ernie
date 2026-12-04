@@ -51,8 +51,10 @@ def main():
     f0, f1 = parse_frames(opt.get("frames", f"{sc.frame_start}-{sc.frame_end}"))
     sc.frame_start, sc.frame_end = f0, f1
     total = f1 - f0 + 1
-    t0 = time.time()
+    t0 = time.time(); t_first = None
     for n, f in enumerate(range(f0, f1 + 1), 1):
+        if n == 2:
+            t_first = time.time() - t0   # frame 1 can include a one-time GPU kernel compile
         sc.frame_set(f)
         path = os.path.join(outdir, f"{prefix}_{f:04d}.png")
         sc.render.filepath = path
@@ -61,8 +63,9 @@ def main():
             dt = time.time() - t0
             print(f"PROGRESS {n}/{total} frame {f} {path} {dt / n:.2f}s/frame", flush=True)
     dt = time.time() - t0
-    print(f"STATS frames={total} seconds={dt:.2f} s_per_frame={dt / max(total, 1):.3f}",
-          flush=True)
+    warm = (dt - t_first) / (total - 1) if t_first is not None else dt / max(total, 1)
+    print(f"STATS frames={total} seconds={dt:.2f} s_per_frame={dt / max(total, 1):.3f} "
+          f"s_per_frame_warm={warm:.3f}", flush=True)
 
 
 main()
